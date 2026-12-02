@@ -264,6 +264,10 @@
   .cheer .tl{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2A3350;}
   .cheer .cb{display:flex;gap:8px;flex-wrap:wrap;} .cheer .bt{flex:1 1 120px;} .cheer .bt:disabled{opacity:.5;}
   #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;}
+  #specExit{display:none;flex:none;align-items:center;justify-content:center;gap:4px;font-family:inherit;font-weight:800;font-size:14px;padding:5px 12px;color:#fff;background:var(--red,#E63946);border:3px solid var(--lead,#0F1B4D);border-radius:999px;cursor:pointer;box-shadow:0 3px 0 var(--lead,#0F1B4D);}
+  #specExit:active{transform:translateY(2px);box-shadow:0 1px 0 var(--lead,#0F1B4D);}
+  body.watching #specExit{display:inline-flex !important;}
+  body.big.fs #specExit{font-size:12px;padding:2px 9px;}
   .fsbtn{display:none;}
   @media all{
     .fsbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;font-family:inherit;font-weight:800;color:var(--lead,#0F1B4D);background:var(--yellow,#FFD23F);border:3px solid var(--lead,#0F1B4D);border-radius:999px;cursor:pointer;box-shadow:0 3px 0 var(--lead,#0F1B4D);animation:fspulse 1.6s ease-in-out infinite;}
@@ -607,6 +611,7 @@
   </header>
   <h1>Sproto <span>Chess</span></h1>
   <a class="shopad" id="shopAd" href="shop.html" target="_blank" rel="noopener"><span class="sa-ic">&#127922;</span><span class="sa-t">Physical Sproto Chess</span><span class="sa-go">Buy Now &rarr;</span></a>
+  <div id="shopHelp" style="text-align:center;font-size:12px;margin:4px 0 6px;opacity:.85">Order help: <a href="mailto:honestbusiness@fastmail.com" style="color:inherit;text-decoration:underline">honestbusiness@fastmail.com</a></div>
 
 
   <div class="game">
@@ -645,7 +650,7 @@
 
     <div class="boardwrap">
       <div class="bigstrip" id="bigStrip" aria-label="Piece names and board colors"></div>
-      <div class="pbar hide" id="topBar"><span class="pn" id="topName"></span><button type="button" class="fsbtn mini" id="fsGame" aria-label="Full screen"><span class="fsi">&#x26F6;</span> <span class="fst">Full screen</span></button><button type="button" class="fsbtn mini" id="fsLobbyBtn">&#8592; Return to lobby</button><span class="clk" id="topClk">--:--</span></div>
+      <div class="pbar hide" id="topBar"><span class="pn" id="topName"></span><button type="button" class="fsbtn mini" id="fsGame" aria-label="Full screen"><span class="fsi">&#x26F6;</span> <span class="fst">Full screen</span></button><button type="button" class="fsbtn mini" id="fsLobbyBtn">&#8592; Return to lobby</button><button type="button" id="specExit" aria-label="Exit and stop watching">&#10005; Exit</button><span class="clk" id="topClk">--:--</span></div>
       <div class="bwrap">
         <div class="board" id="board" role="grid" aria-label="Chess board"></div>
         <svg class="arrows" id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -2116,6 +2121,8 @@ var FIREBASE_CONFIG = {
       if(mode==='online'||mode==='watch'){
         var want=g.first||'w'; if(game.history().length===0&&game.turn()!==want){ game=makeGame(want); lastMove=null; }
         var arr=movesArr(g);
+        var inSync=function(){ var h=game.history({verbose:true}); if(h.length>arr.length) return false; for(var i=0;i<h.length;i++){ if(h[i].from+h[i].to+(h[i].promotion||'')!==arr[i]) return false; } return true; };
+        if(!inSync()){ game=makeGame(want); lastMove=null; sel=null; }   // out of step with the server: replay the game from the start
         var applied=0, lastMv=null;
         while(game.history().length<arr.length){
           var u=arr[game.history().length], mv;
@@ -2169,6 +2176,8 @@ var FIREBASE_CONFIG = {
   $('leaveBtn').addEventListener('click',function(){ if(G&&!G.result){ if(!confirm('Leave this game? It counts as a resignation.')) return; api('resign',{gid:gid}).catch(function(){}); } toLobby(); });
   $('backBtn').addEventListener('click',function(){ toLobby(); });
   $('wLeave').addEventListener('click',function(){ toLobby(); });
+  $('specExit').addEventListener('click',function(){ toLobby(); });
+  var _spW=setPanels; setPanels=function(){ _spW(); document.body.classList.toggle('watching',mode==='watch'); };
 
   /* rematch: first player to tap creates the new game (colors swapped) and the other taps Accept */
   $('rematchBtn').addEventListener('click',function(){
@@ -2204,27 +2213,36 @@ var FIREBASE_CONFIG = {
     if(gid!==lastGid){ lastGid=gid; timedOut=false; lastCdText=null; lastStarted=false; }
     if((mode!=='online'&&mode!=='watch')||!G){ $('cd').classList.add('hide'); return; }
     var now=DB.now(), cd=$('cd'), ct=$('cdText');
-    if(G.startAt && !G.result){
+    try{ if(G.startAt && !G.result){
       var left=G.startAt-now, txt=null, cls='';
       if(left>0){ txt=String(Math.ceil(left/1000)); } else if(left>-700){ txt='GO!'; }
       if(txt!==null){ cd.classList.remove('hide'); if(lastCdText!==txt){ lastCdText=txt; playSound(txt==='Get ready'?'ready':txt==='GO!'?'go':'tick'); ct.className=cls; ct.textContent=txt; ct.style.animation='none'; void ct.offsetWidth; ct.style.animation=''; } }
       else { cd.classList.add('hide'); }
       if(left<=0 && lastCdText!==null && left<=-700){ lastCdText=null; }
     } else { cd.classList.add('hide'); }
-    var st=started(); if(st!==lastStarted){ lastStarted=st; render(); }
+    var st=started(); if(st!==lastStarted){ lastStarted=st; render(); } }catch(e){}   // a hiccup in the countdown or redraw must never freeze the clock numbers below
     if(G.tc){
       var pv=myColor||(flipped?'b':'w'), rw=remaining('w'), rb=remaining('b'), mine=remaining(pv), opp=remaining(pv==='w'?'b':'w');
       if(mine!=null){ $('botClk').textContent=fmt(mine); $('topClk').textContent=fmt(opp);
         var act=(!G.result&&started())?game.turn():null;
         $('botBar').classList.toggle('act',act===pv); $('topBar').classList.toggle('act',act&&act!==pv);
         $('botBar').classList.toggle('low',mine<=30000&&!G.result); $('topBar').classList.toggle('low',opp<=30000&&!G.result); }
-      if(mode==='online'&&started()&&!G.result&&!timedOut){
+      if((mode==='online'||(mode==='watch'&&!/^li:/.test(gid||'')))&&started()&&!G.result&&!timedOut){
         var a=game.turn(), ra=a==='w'?rw:rb;
         if(ra!==null&&ra<=0){ timedOut=true; api('timeout',{gid:gid}).catch(function(){ setTimeout(function(){ timedOut=false; },2500); }); }
       }
     }
   }
   setInterval(tick,150);
+  // Browsers slow normal timers in background tabs. The clocks are worked out from real timestamps, so they are never wrong,
+  // but the screen (and the "time ran out" report) could be late. A Web Worker timer is not slowed down, and we also
+  // refresh the moment the tab, window or app comes back.
+  (function(){
+    try{ var wb=new Blob(['setInterval(function(){postMessage(0)},200)'],{type:'text/javascript'}), wk=new Worker(URL.createObjectURL(wb)); wk.onmessage=function(){ try{ tick(); }catch(e){} }; }catch(e){}
+    function now(){ try{ tick(); }catch(e){} }
+    document.addEventListener('visibilitychange',now); window.addEventListener('focus',now); window.addEventListener('pageshow',now); window.addEventListener('online',now);
+    try{ if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.onEvent){ Telegram.WebApp.onEvent('activated',now); } }catch(e){}
+  })();
 
 
   /* ---------- server connection + Telegram ---------- */
@@ -2767,6 +2785,10 @@ function bxPick(level,fen,msLeft){
       if(!rec.result&&LI.subs[id]) LI.polls[id]=setTimeout(function(){ liPoll(id); },2000);
     }).catch(function(){ if(first){ alert('That Lichess game is not available any more.'); first=null; } else if(LI.subs[id]) LI.polls[id]=setTimeout(function(){ liPoll(id); },4000); });
   }
+  document.addEventListener('visibilitychange',function(){   // back from another tab: catch up on the Lichess game right away
+    if(document.hidden||mode!=='watch'||!/^li:/.test(gid||'')) return; var id=gid.slice(3);
+    if(LI.polls&&LI.polls[id]) clearTimeout(LI.polls[id]); liPoll(id);
+  });
   function liWatch(id){
     $('liModal').classList.remove('on'); if(unsubGame){ unsubGame(); unsubGame=null; }
     liPoll(id,function(){ stopLobbyList(); gid='li:'+id; myColor=null; G=null; mode='watch'; resetBoard(); flipped=false; watchGame(); setPanels(); render(); });

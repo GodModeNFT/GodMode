@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Buy Physical Sproto Chess</title>
-<meta name="description" content="Sproto Chess 10x10 physical chess set with pieces. Choose your colors and pay with ETH.">
+<meta name="description" content="Sproto Chess physical chess box set with pieces. The chess box and board are 9.5 x 9.5 inches. Choose your colors and pay with ETH or SOL.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,6 +25,14 @@ h2{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;font-size:21px;marg
 .photo img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
 .ph-fb{display:grid;grid-template-columns:repeat(10,1fr);width:78%;aspect-ratio:1/1;border:3px solid var(--lead)}
 .ph-fb i{display:block}
+.photo.has{aspect-ratio:8/5;background:#dfe5f0}
+.photo.has .ph-fb{display:none}
+.photo img{object-fit:contain}
+.ph-thumbs{display:flex;gap:8px;margin:10px 0 0}
+.ph-thumbs button{flex:1;padding:0;border:3px solid var(--lead);border-radius:9px;overflow:hidden;background:#dfe5f0;cursor:pointer;opacity:.75;aspect-ratio:8/5}
+.ph-thumbs button.on{opacity:1;box-shadow:3px 3px 0 var(--lead)}
+.ph-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-cap{font-size:13px;color:#44506b;margin:8px 2px 0;text-align:center}
 .ph-note{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-weight:700;font-size:13px;color:#333;background:rgba(255,255,255,.8);padding:3px}
 .price{font-family:'Alfa Slab One',Georgia,serif;font-size:30px;margin:2px 0 8px}
 .facts{margin:0 0 12px;padding-left:20px;font-size:16px}
@@ -65,16 +73,30 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 .soon{background:var(--yellow);border:3px solid var(--lead);border-radius:14px;box-shadow:5px 5px 0 var(--lead);padding:14px 16px;margin:0 0 18px;text-align:center;display:flex;flex-direction:column;gap:4px}
 .soon b{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;font-size:clamp(26px,7vw,40px);letter-spacing:.04em}
 .soon span{font-weight:700;font-size:17px}
+.stockbox{background:var(--yellow);border:3px solid var(--lead);border-radius:14px;box-shadow:5px 5px 0 var(--lead);padding:12px 16px;margin:0 0 16px;text-align:center}
+.stk-n{font-family:'Alfa Slab One',Georgia,serif;font-size:clamp(30px,9vw,46px);line-height:1.1;letter-spacing:.03em}
+.stk-bar{height:14px;border:3px solid var(--lead);border-radius:9px;background:#fff;margin:8px auto;max-width:360px;overflow:hidden}
+.stk-bar i{display:block;height:100%;width:0;background:var(--red);transition:width .6s}
+.stk-t{font-weight:700;font-size:15px}
+.stockbox.out{background:#fff}
+.payPick{display:flex;gap:10px;margin:14px 0 0}
+.payPick .lbl{display:block}
+.pp{position:relative;flex:1;border:3px solid var(--lead);border-radius:12px;background:#fff;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;min-height:62px;justify-content:center}
+.pp input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.pp b{font-size:20px}.pp small{font-size:13px;font-weight:600;color:#44506b}
+.pp.on{background:var(--yellow);box-shadow:4px 4px 0 var(--lead)}
 .hide{display:none!important}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:15px;font-weight:600;cursor:pointer}
+.discl{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line,#d9d9d9);border-left:4px solid #d97706;border-radius:10px;font-size:14px;line-height:1.45}
+.discl ul{margin:6px 0 0;padding-left:20px}.discl li{margin:3px 0}
 .chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--blue)}
 .modal{position:fixed;inset:0;background:rgba(20,20,30,.65);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto}
 .modal .mc{background:var(--cream,#FFF6D6);border:4px solid var(--lead);border-radius:16px;box-shadow:6px 6px 0 var(--lead);width:100%;max-width:420px;margin:auto;padding:18px;text-align:center}
-.modal .mamt{font-family:'Alfa Slab One',Georgia,serif;font-size:34px;line-height:1.15;word-break:break-all;margin:4px 0 8px}
+.modal .mamt{font-family:'Alfa Slab One',Georgia,serif;font-size:34px;line-height:1.15;overflow-wrap:anywhere;margin:4px 0 8px}
 .modal .mqr{width:230px;max-width:70vw;margin:10px auto;background:#fff;padding:10px;border:3px solid var(--lead);border-radius:10px}
 .modal .mqr svg{display:block;width:100%;height:auto}
 .addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;word-break:break-all;background:#fff;border:3px solid var(--lead);border-radius:10px;padding:10px}
-.big{font-family:'Alfa Slab One',Georgia,serif;font-size:30px;word-break:break-all}
+.big{font-family:'Alfa Slab One',Georgia,serif;font-size:30px;overflow-wrap:anywhere}
 #qr{display:flex;justify-content:center;margin:12px 0}
 #qr svg,#qr img{width:200px;height:200px;border:3px solid var(--lead);border-radius:8px;background:#fff;padding:6px}
 .status{font-weight:800;font-size:18px;padding:10px 12px;border-radius:10px;border:3px solid var(--lead);background:#fff;text-align:center;margin:12px 0}
@@ -91,6 +113,8 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 
 <div class="soon hide" id="soon"><b>COMING SOON</b><span>Physical Sproto Chess is almost here. Check back soon!</span></div>
 <p style="text-align:center;margin:0 0 12px;font-weight:700"><a href="shop-policies.html#shipping" style="color:#fff">Shipping</a> &middot; <a href="shop-policies.html#returns" style="color:#fff">Returns</a> &middot; <a href="shop-policies.html#terms" style="color:#fff">Terms</a> &middot; <a href="shop-policies.html#privacy" style="color:#fff">Privacy</a></p>
+<div class="stockbox" id="stockBox"><div class="stk-n" id="stkN">&nbsp;</div><div class="stk-bar"><i id="stkBar"></i></div><div class="stk-t" id="stkT">Limited run of 10 sets</div></div>
+<div class="note" id="preorderNote" style="margin:0 0 16px"><b>PREORDER.</b> Sets will be shipped <b>ASAP when the preorder of all 10 Chess Box's are sold out</b>. If all 10 are not sold within 30 days of the first confirmed payment, <b>every buyer gets a full refund</b> (set, shipping and tax) in the coin they paid with. <a href="shop-policies.html#preorder" target="_blank" rel="noopener">Details</a></div>
 <div id="closed" class="err hide">Checkout is not open yet. Please check back soon.</div>
 
 <div id="viewShop">
@@ -101,15 +125,18 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
         <img id="phImg" alt="Sproto Chess physical set" class="hide">
         <div class="ph-note" id="phNote">Product photo coming soon</div>
       </div>
+      <div class="ph-thumbs hide" id="phThumbs"></div>
+      <p class="ph-cap hide" id="phCap"></p>
     </div>
     <div class="card">
       <h2>Sproto Chess set</h2>
       <div class="price" id="price">&nbsp;</div>
       <ul class="facts">
-        <li>10 &times; 10 board chess set, <b>comes with all the pieces</b></li>
-        <li>Light and compact, only 147 g (5.2 oz)</li>
+        <li>Chess box set, <b>comes with the board and all the pieces</b></li>
+        <li>Chess box and board: <b>9.5 &times; 9.5 inches</b> (24.1 &times; 24.1 cm)</li>
+        <li><b>Preorder:</b> sets will be shipped ASAP when the preorder of all 10 Chess Box's are sold out, or you get a full refund within 30 days</li>
         <li>Sold by 3DPRINTYOURNFT &middot; ships by USPS</li>
-        <li>Pay with ETH (ERC20)</li>
+        <li>Pay with ETH (ERC20) or SOL (Solana)</li>
         <li>All sales final, no returns &middot; <a href="shop-policies.html#returns" target="_blank" rel="noopener">details</a></li>
         <li>Not intended for children under 14 (small pieces)</li>
       </ul>
@@ -130,9 +157,9 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 
   <div class="card hide" id="coCard">
     <h2>Checkout</h2>
-    <label class="f">Email (for your payment confirmation) *<input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
+    <label class="f">Email (required) *<input id="email" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
     <span class="lbl" style="margin-bottom:0">Telegram or X username * <small style="text-transform:none;letter-spacing:0">(so we can reach you about your order)</small></span>
-    <div class="two" style="grid-template-columns:130px 1fr"><select id="ckind" aria-label="Telegram or X"><option value="telegram">Telegram</option><option value="x">X</option></select><input id="chandle" name="sproto_contact_handle_manual" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore readonly onfocus="this.removeAttribute('readonly')" autocapitalize="off" spellcheck="false" placeholder="@yourname" aria-label="Username"></div>
+    <div class="two" style="grid-template-columns:130px 1fr"><select id="ckind" aria-label="Telegram or X"><option value="telegram">Telegram</option><option value="x">X</option></select><input id="chandle" name="sproto_contact_handle_manual" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore autocapitalize="off" spellcheck="false" placeholder="@yourname" aria-label="Username"></div>
     <label class="f">Country *<select id="country" autocomplete="country"><option value="US">United States</option></select></label>
     <label class="f">Full name *<input id="name" type="text" autocomplete="name"></label>
     <label class="f">Street address *<span class="sugg"><input id="line1" type="text" autocomplete="off" aria-autocomplete="list" placeholder="Start typing your street address"><ul id="sugList" class="hide"></ul></span></label>
@@ -152,38 +179,65 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
     </div>
     <div class="err hide" id="coErr"></div>
     <label class="chk"><input type="checkbox" id="agree"><span>I agree to the <a href="shop-policies.html#terms" target="_blank" rel="noopener">terms</a> and the <a href="shop-policies.html#returns" target="_blank" rel="noopener">no-returns policy</a>, and I understand this set is <a href="shop-policies.html#kids" target="_blank" rel="noopener">not intended for children under 14</a>.</span></label>
+    <div class="discl"><b>Preorder, safety &amp; buyer acknowledgement</b>
+      <ul>
+        <li><b>This is a preorder.</b> Sets will be shipped ASAP when the preorder of all 10 Chess Box's are sold out. If they are not all sold within 30 days of the first confirmed payment, I get a full refund in the coin I paid with.</li>
+        <li>I am <b>18 or older</b> and am buying this set for myself or another adult.</li>
+        <li><b>Choking hazard:</b> small parts. Not a toy, not for children under 14. I will keep it away from children and pets, and I will not let anyone swallow or put the pieces in their mouth.</li>
+        <li>This is a 3D-printed collectible. Colors and finish can vary slightly, and parts can break if dropped or forced.</li>
+        <li>I use it at my own risk. To the fullest extent the law allows, the seller is not liable for injury or damage from misuse, from use by children, or from ignoring these warnings. Nothing here limits rights I have under law that cannot be waived.</li>
+        <li>All sales are final, as described in the <a href="shop-policies.html#returns" target="_blank" rel="noopener">returns policy</a>.</li>
+      </ul>
+    </div>
+    <label class="chk"><input type="checkbox" id="ackSafety"><span>I have read and accept the preorder terms and the safety &amp; buyer acknowledgement above, and I confirm I am 18 or older.</span></label>
     <label class="chk hide" id="dutiesRow"><input type="checkbox" id="agreeDuties"><span>I will pay any customs duties, VAT and import fees charged in my country.</span></label>
+    <div id="payPickWrap"><span class="lbl" style="margin-top:14px">How do you want to pay?</span>
+    <div class="payPick" id="payPick" role="radiogroup" aria-label="Payment method">
+      <label class="pp on" id="ppEth"><input type="radio" name="paymethod" value="eth" checked><b>ETH</b><small>Ethereum (ERC20)</small></label>
+      <label class="pp" id="ppSol"><input type="radio" name="paymethod" value="sol"><b>SOL</b><small>Solana</small></label>
+    </div></div>
     <button class="bt red wide" id="orderBtn" type="button" style="margin-top:14px" disabled>Place order &amp; pay with ETH (ERC20)</button>
-    <p class="hint">Next you will see the exact ETH amount to send and our payment address. You will have 30 minutes to send it.</p>
+    <p class="hint" id="missHint" style="margin:8px 0 0;font-weight:700;color:#8b0d19"></p>
+    <p class="hint" id="orderHint">Next you will see the exact ETH amount to send and our payment address. You will have 30 minutes to send it.</p>
   </div>
 </div>
 
-<div id="payModal" class="modal hide" role="dialog" aria-modal="true" aria-label="Pay with ETH">
+<div id="imgBox" class="hide" role="dialog" aria-modal="true" aria-label="Your picture" style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.97);overflow:auto;-webkit-overflow-scrolling:touch;padding:14px;box-sizing:border-box;text-align:center">
+  <img id="imgBig" alt="Your Sproto Chess set" style="width:100%;max-width:900px;height:auto;border-radius:10px;display:block;margin:0 auto;-webkit-touch-callout:default;user-select:auto">
+  <p style="color:#fff;font-weight:700;margin:12px 0 6px">On a phone: press and hold the picture, then choose Save or Copy. Or take a screenshot.</p>
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="bt red" id="imgCopy">Copy image</button><a class="bt ghost" id="imgSave" href="#" download style="text-decoration:none;line-height:44px;min-height:46px;padding:0 16px">Save image</a><button type="button" class="bt ghost" id="imgClose">Close</button></div>
+  <p id="imgMsg" style="color:#ffe27a;margin:0;min-height:20px;font-size:14px"></p>
+</div>
+
+<div id="payModal" class="modal hide" role="dialog" aria-modal="true" aria-label="Pay with crypto">
   <div class="mc">
     <p style="margin:0;font-weight:700">Order <span id="mId"></span> &middot; pay within <span id="mCount"></span></p>
-    <p style="margin:10px 0 0;font-size:15px">Send exactly this amount of ETH (ERC20):</p>
+    <div id="mPartBox" class="note hide" style="background:#fff4cc;border-color:#d9a400;margin:8px 0"></div>
+    <p style="margin:10px 0 0;font-size:15px" id="mSendLbl">Send exactly this amount of <span class="cl">ETH (ERC20)</span>:</p>
     <div class="mamt" id="mAmt"></div>
     <button class="bt red wide" id="mCpAmt" type="button">Copy amount</button>
     <div class="mqr" id="mQr"></div>
     <p style="margin:0 0 6px;font-weight:700">QR contains: <span id="mQrAmt"></span></p>
+    <p style="margin:0 0 8px"><a id="mOpenW" href="#" style="font-weight:700">On this phone? Open in my wallet app (Phantom, MetaMask&hellip;)</a></p>
     <p class="hint" id="mCap" style="margin:0 0 8px">Scan with MetaMask, Coinbase Wallet, Trust, Rainbow and most wallets: it opens a payment to our address with your exact amount filled in.</p>
     <span class="lbl">To this address</span>
     <div class="addr" id="mAddr" style="text-align:left"></div>
     <button class="bt ghost" id="mCpAddr" type="button" style="margin-top:8px">Copy address</button>
-    <p class="hint" style="margin:10px 0 0"><b>Type in the ETH amount exactly as shown here: <span id="mHintAmt"></span></b></p>
+    <p class="hint" style="margin:10px 0 0"><b>Type in the <span class="cn">ETH</span> amount exactly as shown here: <span id="mHintAmt"></span></b></p>
     <button class="bt ghost wide" id="mClose" type="button" style="margin-top:10px">Close (see all details)</button>
   </div>
 </div>
 
 <div id="viewPay" class="hide">
   <div class="card">
-    <h2>Pay with ETH (ERC20)</h2>
+    <h2>Pay with <span class="cl">ETH (ERC20)</span></h2>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="status" id="payStatus" style="margin:0">Waiting for your payment&hellip;</div><button class="bt ghost" id="cancelBtn" type="button" style="min-height:40px;font-size:15px;padding:0 14px">Cancel order</button></div>
     <div id="payBox">
+      <div id="partBox" class="note hide" style="background:#fff4cc;border-color:#d9a400;margin:8px 0"></div>
       <p style="margin:6px 0">Order <b id="pId"></b> &middot; total <b id="pUsd"></b></p>
       <button class="bt red wide" id="payNow" type="button" style="margin:4px 0 10px">Pay now: show my QR &amp; exact amount</button>
-      <p style="margin:8px 0;font-weight:700">Send exactly this much ETH (ERC20) to the address below within <span class="holdn">30</span> minutes:</p>
-      <div class="note" style="margin:8px 0"><b>Make sure the address and the ETH amount is exactly the same.</b></div><span class="lbl">1. Amount (exactly)</span>
+      <p style="margin:8px 0;font-weight:700">Send exactly this much <span class="cl">ETH (ERC20)</span> to the address below within <span class="holdn">30</span> minutes:</p>
+      <div class="note" style="margin:8px 0"><b>Make sure the address and the <span class="cn">ETH</span> amount is exactly the same.</b></div><span class="lbl">1. Amount (exactly)</span>
       <div class="big" id="pEth"></div>
       <button class="bt ghost" id="cpEth" type="button" style="margin-top:8px">Copy amount</button>
       <span class="lbl">2. To this address (the only address to pay)</span>
@@ -191,10 +245,15 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
       <button class="bt ghost" id="cpAddr" type="button" style="margin-top:8px">Copy address</button>
       <div id="qr"></div>
       <p class="hint" id="qrCap" style="text-align:center;margin:0 0 8px">Scan with MetaMask, Coinbase Wallet, Trust, Rainbow or most wallets: it fills in the address and the amount.</p>
-      <p class="hint" style="text-align:center;margin:0 0 10px"><b>Type in the ETH amount exactly as shown here: <span id="hintAmt"></span></b></p>
-      <div class="note"><b>Important:</b> send <b>exactly</b> the amount shown above, in <b>ETH on the Ethereum network</b> (mainnet), in <b>one payment</b>. The amount is how we know the payment is yours, so a different amount (even slightly) cannot be matched to your order. Other coins or networks cannot be recovered. You have <b id="pCount"></b> left. If the exact amount does not arrive in time, the order is cancelled automatically.</div>
-      <p style="margin:12px 0 0;font-weight:700">Trouble with your payment? Contact:</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><a class="bt" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://x.com/angelaeon777" target="_blank" rel="noopener">X</a><a class="bt ghost" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://t.me/mehoyminoy" target="_blank" rel="noopener">Telegram</a></div><p class="hint" style="margin-top:0">Include your order number.</p>
-      <p class="hint">Rate used: 1 ETH = <span id="pRate"></span> USD. This page updates by itself as soon as the payment is confirmed (usually 1 to 2 minutes).</p>
+      <p class="hint" style="text-align:center;margin:0 0 10px"><b>Type in the <span class="cn">ETH</span> amount exactly as shown here: <span id="hintAmt"></span></b></p>
+      <div class="note" id="impNote"><b>Important:</b> send <b>exactly</b> the amount shown above, in <b>ETH on the Ethereum network</b> (mainnet), in <b>one payment if you can</b>. The amount is how we know the payment is yours, so please send exactly that. If you ever send a little less, this page shows how much more to send (send it from the same wallet) and your order is confirmed once the total is reached. Other coins or networks cannot be recovered. You have <b id="pCount"></b> left. If the exact amount does not arrive in time, the order is cancelled automatically.</div>
+      <details style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">Sending a different amount, or in more than one payment?</summary>
+        <p class="hint" style="margin:6px 0">Tell us the wallet address you are sending <b>from</b> and we will match every payment from it to this order. Optional, but it makes sure a short or split payment is never missed.</p>
+        <input id="fromWallet" type="text" autocomplete="off" spellcheck="false" placeholder="Your wallet address (the one you send from)" style="width:100%;box-sizing:border-box;min-height:44px;font-size:16px">
+        <button class="bt ghost" id="fromSave" type="button" style="margin-top:6px">Save</button> <span class="hint" id="fromMsg"></span>
+      </details>
+      <p style="margin:12px 0 0;font-weight:700">Trouble with your payment? Contact:</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><a class="bt" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://x.com/RealNFTPrints" target="_blank" rel="noopener">X</a><a class="bt ghost" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://t.me/mehoyminoy" target="_blank" rel="noopener">Telegram</a><a class="bt ghost" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="mailto:honestbusiness@fastmail.com">Email</a></div><p class="hint" style="margin-top:0">Include your order number. Email: honestbusiness@fastmail.com</p>
+      <p class="hint">Rate used: 1 <span class="cn">ETH</span> = <span id="pRate"></span> USD. This page updates by itself as soon as the payment is confirmed (<span id="confT">usually 1 to 2 minutes</span>).</p>
     </div>
     <div id="doneBox" class="hide"></div>
   </div>
@@ -207,6 +266,7 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 </div>
 </div>
 
+<p class="shopfoot" style="text-align:center;color:#fff;font-weight:700;margin:22px 16px 28px">Questions, or something not working? Email <a href="mailto:honestbusiness@fastmail.com" style="color:#fff">honestbusiness@fastmail.com</a><br><span style="font-weight:600">or message us on <a href="https://x.com/RealNFTPrints" target="_blank" rel="noopener" style="color:#fff">X</a> or <a href="https://t.me/mehoyminoy" target="_blank" rel="noopener" style="color:#fff">Telegram</a></span></p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 (function(){
@@ -229,37 +289,67 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 
   // ---- back link: inside the game or the website ----
   // ---- product ----
+  var VIEWS=[{n:4,l:'Set up to play'},{n:3,l:'Box and board'},{n:1,l:'Inside the box'},{n:2,l:'Closed box'}], view=0;
+  function boxSrc(v,c){ return 'shop-img/box'+VIEWS[v].n+'-'+c+'.jpg'; }
   function drawFallback(){
     var c=colorOf(color), h='';
     for(var r=0;r<10;r++)for(var f=0;f<10;f++) h+='<i style="background:'+c.sw[(r+f)%2]+'"></i>';
     $('phFb').innerHTML=h;
-    var img=$('phImg'); img.classList.add('hide'); $('phNote').classList.remove('hide');
-    var tries=['shop-'+color+'.jpg','shop.jpg'], i=0;
-    (function next(){ if(i>=tries.length) return; var t=new Image(), src=tries[i++]; t.onload=function(){ img.src=src; img.classList.remove('hide'); $('phNote').classList.add('hide'); }; t.onerror=next; t.src=src; })();
+    var img=$('phImg'), want=color, wantView=view, t=new Image();
+    t.onload=function(){ if(want!==color||wantView!==view) return; img.src=t.src; img.alt='Sproto Chess set, '+c.name+' board: '+VIEWS[view].l; img.classList.remove('hide'); $('phNote').classList.add('hide'); $('photo').classList.add('has'); showThumbs(c); };
+    t.onerror=function(){ img.classList.add('hide'); $('photo').classList.remove('has'); $('phNote').classList.remove('hide'); $('phThumbs').classList.add('hide'); $('phCap').classList.add('hide'); };
+    t.src=boxSrc(view,color);
+  }
+  function showThumbs(c){
+    var box=$('phThumbs'); box.classList.remove('hide');
+    box.innerHTML=VIEWS.map(function(v,i){ return '<button type="button" class="'+(i===view?'on':'')+'" data-v="'+i+'" aria-label="'+v.l+'"><img src="'+boxSrc(i,color)+'" alt="" loading="lazy"></button>'; }).join('');
+    Array.prototype.forEach.call(box.children,function(b){ b.onclick=function(){ view=+b.getAttribute('data-v'); drawFallback(); }; });
+    var cap=$('phCap'); cap.classList.remove('hide');
+    cap.textContent=color==='rb'?'Preview image. Real 3D-printed colors and finish can vary slightly.':'Preview of the '+c.name+' board (board and logo digitally recolored from our Red & Blue images). The real print can look slightly different.';
   }
   function renderColors(){
     $('colors').innerHTML=CFG.colors.map(function(c){ return '<button type="button" class="col'+(c.id===color?' on':'')+'" data-c="'+c.id+'">'+sw(c)+c.name+'</button>'; }).join('');
     Array.prototype.forEach.call($('colors').children,function(b){ b.onclick=function(){ color=b.getAttribute('data-c'); renderColors(); drawFallback(); }; });
   }
   function updPrice(){ if(CFG) $('price').textContent=usd(CFG.priceCents*qty)+(qty>1?' for '+qty+' ('+usd(CFG.priceCents)+' each)':' each'); }
+  function LIM(){ var l=CFG.stock?Math.min(CFG.maxQty,CFG.stock.left):CFG.maxQty; return Math.max(0,l); }
+  function renderStock(st){
+    if(!st) return; CFG.stock=st; var out=st.soldOut, full=!out&&st.left<=0;
+    $('stkN').textContent=out?'SOLD OUT · '+st.total+'/'+st.total:st.sold+'/'+st.total+' SOLD';
+    $('stkBar').style.width=(st.total?Math.round(st.sold/st.total*100):0)+'%';
+    $('stockBox').classList.toggle('out',out);
+    $('stkT').textContent=out?'All '+st.total+' sets have been sold. Thank you!':(full?'The last sets are reserved by buyers who are paying right now. If one of them does not pay in time, it opens up again, so check back in a few minutes.':(st.left+' of '+st.total+' still available'+(st.held?' ('+st.held+' reserved while buyers pay)':'')+'. Sold count goes up when payment is received.'));
+    var dis=out||full||(CFG&&!CFG.open)||COMING_SOON; $('addBtn').disabled=dis; $('qPlus').disabled=dis; $('qMinus').disabled=dis;
+    $('addBtn').textContent=out?'Sold out':(full?'Reserved, check back soon':'Add to cart');
+    if(qty>Math.max(1,LIM())){ qty=Math.max(1,LIM()); $('qN').textContent=qty; updPrice(); }
+    if((out||full)&&cart&&cart.length){ cart=[]; try{ ls('spc_cart',null); }catch(e){} try{ renderCart(); requote(); }catch(e){} }   // nothing left to buy: no cart and no checkout form
+  }
+  function pollStock(){ call({op:'stock'}).then(function(j){ renderStock(j.stock); }).catch(function(){}); }
+  var PAY='eth';
+  function coinLabel(c){ return String(c).toUpperCase()==='SOL'?'SOL (Solana)':'ETH (ERC20)'; }
+  function setPayUi(){
+    var l=coinLabel(PAY), b=$('orderBtn'); if(!b.getAttribute('data-busy')) b.textContent='Place order & pay with '+l;
+    $('orderHint').textContent='Next you will see the exact '+PAY.toUpperCase()+' amount to send and our payment address. You will have '+(CFG&&CFG.holdMinutes||30)+' minutes to send it.';
+    $('ppEth').classList.toggle('on',PAY==='eth'); $('ppSol').classList.toggle('on',PAY==='sol');
+  }
   function totalQty(){ return cart.reduce(function(s,i){return s+i.qty;},0); }
   function saveCart(){ ls('spc_cart',cart); }
   function renderCart(){
     var has=cart.length>0;
     $('cartCard').classList.toggle('hide',!has); $('coCard').classList.toggle('hide',!has);
     $('cartRows').innerHTML=cart.map(function(it,i){ var c=colorOf(it.color); return '<div class="row"><span>'+sw(c)+c.name+'</span><span class="mini"><button type="button" data-i="'+i+'" data-d="-1" aria-label="Fewer">&minus;</button><b>'+it.qty+'</b><button type="button" data-i="'+i+'" data-d="1" aria-label="More">+</button></span><b>'+usd(it.qty*CFG.priceCents)+'</b></div>'; }).join('');
-    Array.prototype.forEach.call($('cartRows').querySelectorAll('button'),function(b){ b.onclick=function(){ var it=cart[+b.getAttribute('data-i')], d=+b.getAttribute('data-d'); if(d>0&&totalQty()>=CFG.maxQty) return; it.qty+=d; if(it.qty<1) cart.splice(+b.getAttribute('data-i'),1); saveCart(); renderCart(); requote(); }; });
+    Array.prototype.forEach.call($('cartRows').querySelectorAll('button'),function(b){ b.onclick=function(){ var it=cart[+b.getAttribute('data-i')], d=+b.getAttribute('data-d'); if(d>0&&totalQty()>=LIM()) return; it.qty+=d; if(it.qty<1) cart.splice(+b.getAttribute('data-i'),1); saveCart(); renderCart(); requote(); }; });
     $('cartSub').textContent=usd(totalQty()*CFG.priceCents);
   }
   $('qMinus').onclick=function(){ if(qty>1){qty--; $('qN').textContent=qty; updPrice();} };
-  $('qPlus').onclick=function(){ if(qty<CFG.maxQty){qty++; $('qN').textContent=qty; updPrice();} };
+  $('qPlus').onclick=function(){ if(qty<LIM()){qty++; $('qN').textContent=qty; updPrice();} };
   $('addBtn').onclick=function(){
-    if(totalQty()+qty>CFG.maxQty){ alertBox('You can order up to '+CFG.maxQty+' sets at a time.'); return; }
+    if(totalQty()+qty>LIM()){ alertBox(LIM()<CFG.maxQty?(LIM()>0?'Only '+LIM()+' set'+(LIM()>1?'s are':' is')+' available right now.':'No sets are available right now.'):'You can order up to '+CFG.maxQty+' sets at a time.'); return; }
     var ex=cart.filter(function(i){return i.color===color;})[0]; if(ex) ex.qty+=qty; else cart.push({color:color,qty:qty});
     qty=1; $('qN').textContent=1; updPrice(); saveCart(); renderCart(); requote();
     $('cartCard').scrollIntoView({behavior:'smooth',block:'start'});
   };
-  function alertBox(m){ var e=$('coErr'); e.textContent=m; e.classList.remove('hide'); }
+  function alertBox(m){ var e=$('coErr'); e.textContent=m; e.classList.remove('hide'); try{ e.scrollIntoView({behavior:'smooth',block:'center'}); }catch(x){} }
 
   // ---- address search (free OpenStreetMap-based search by Komoot Photon) ----
   var NUM_FIRST={US:1,CA:1,GB:1,IE:1,AU:1,NZ:1,FR:1,SG:1,HK:1,MY:1,PH:1,TH:1,IN:1,ZA:1,IL:1,SA:1,AE:1,KR:0};
@@ -327,9 +417,29 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
   function syncBtn(){
     var intl=!!(quote&&quote.international)||$('country').value!=='US';
     $('dutiesRow').classList.toggle('hide',!intl);
-    $('orderBtn').disabled=!(quote&&$('agree').checked&&(!intl||$('agreeDuties').checked));
+    var m=missingList(intl); $('orderBtn').disabled=m.length>0;
+    $('missHint').textContent=m.length?'To place your order, still needed: '+m.join(', ')+'.':'';
   }
-  $('agree').addEventListener('change',syncBtn); $('agreeDuties').addEventListener('change',syncBtn);
+  function missingList(intl){
+    var m=[], us=isUS();
+    if(!cart.length) m.push('add a set to your cart');
+    if(!EMAIL_OK()) m.push('a valid email address');
+    if($('chandle').value.replace(/^@+/,'').trim().length<2) m.push('your Telegram or X username');
+    if($('name').value.trim().length<2) m.push('your full name');
+    if($('line1').value.trim().length<3) m.push('your street address');
+    if($('city').value.trim().length<2) m.push('your city');
+    if(us&&!$('state').value) m.push('your state');
+    if(us&&$('zip').value.replace(/\D/g,'').length!==5) m.push('a 5-digit ZIP code');
+    if(!m.length&&!quote) m.push('shipping is being calculated, one moment');
+    if(!$('agree').checked) m.push('tick the terms box');
+    if(!$('ackSafety').checked) m.push('tick the preorder and safety box');
+    if(intl&&!$('agreeDuties').checked) m.push('tick the customs duties box');
+    return m;
+  }
+  ['chandle','name','line1','line2','city','state','region','zip','phone','country','ckind'].forEach(function(id){ var e=$(id); if(e){ e.addEventListener('input',function(){ syncBtn(); }); e.addEventListener('change',function(){ syncBtn(); }); } });
+  function EMAIL_OK(){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('email').value.trim()); }
+  $('email').addEventListener('input',syncBtn); $('email').addEventListener('change',syncBtn);
+  $('agree').addEventListener('change',syncBtn); $('ackSafety').addEventListener('change',syncBtn); $('agreeDuties').addEventListener('change',syncBtn);
   function addr(){ var us=isUS(); return {country:$('country').value,name:$('name').value,line1:$('line1').value,line2:$('line2').value,city:$('city').value,state:us?$('state').value:$('region').value,zip:us?$('zip').value.replace(/[^0-9]/g,'').slice(0,5):$('zip').value,phone:$('phone').value}; }
   function requote(){
     clearTimeout(qTimer); quote=null; syncBtn(); $('sumBox').classList.add('hide'); $('coErr').classList.add('hide');
@@ -354,7 +464,7 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
   // the Telegram / X username is typed by hand: wipe anything a browser autofill puts in it
   (function(){ var h=$('chandle'), typed=false;
     h.addEventListener('keydown',function(){ typed=true; }); h.addEventListener('paste',function(){ typed=true; });
-    h.addEventListener('input',function(e){ var t=e.inputType||''; if(!/^(insertText|insertFromPaste|deleteContent|deleteByCut|insertCompositionText|historyUndo|historyRedo)/.test(t)&&!typed){ h.value=''; } });
+    h.addEventListener('input',function(e){ var t=e.inputType||''; if(/^(insertText|insertFromPaste|deleteContent|deleteByCut|insertCompositionText|historyUndo|historyRedo)/.test(t)){ typed=true; } else if(!typed){ h.value=''; } });
     function wipe(){ if(!typed) h.value=''; }
     $('email').addEventListener('input',function(){ setTimeout(wipe,50); setTimeout(wipe,400); }); $('email').addEventListener('change',function(){ setTimeout(wipe,50); setTimeout(wipe,400); });
     window.addEventListener('pageshow',function(){ h.value=''; typed=false; });
@@ -363,10 +473,10 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 
   // ---- place order ----
   $('orderBtn').onclick=function(){
-    $('coErr').classList.add('hide'); var b=$('orderBtn'); b.disabled=true; b.textContent='Creating your payment address…';
-    call({op:'order',email:$('email').value,contactKind:$('ckind').value,contactHandle:$('chandle').value,items:cart,address:addr(),agree:$('agree').checked,agreeDuties:$('agreeDuties').checked}).then(function(j){
+    $('coErr').classList.add('hide'); var b=$('orderBtn'); b.disabled=true; b.setAttribute('data-busy','1'); b.textContent='Creating your payment address…';
+    call({op:'order',email:$('email').value,contactKind:$('ckind').value,contactHandle:$('chandle').value,items:cart,address:addr(),pay:PAY,agree:$('agree').checked,ackSafety:$('ackSafety').checked,agreeDuties:$('agreeDuties').checked}).then(function(j){
       ls('spc_order',{id:j.id,token:j.token}); ls('spc_cart',null); cart=[]; showOrder(j.id,j.token,j.order);
-    }).catch(function(e){ alertBox(e.message); }).then(function(){ b.textContent='Place order & pay with ETH (ERC20)'; syncBtn(); });
+    }).catch(function(e){ alertBox(e.message); }).then(function(){ b.removeAttribute('data-busy'); setPayUi(); syncBtn(); });
   };
 
   // ---- payment screen ----
@@ -376,20 +486,56 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
   $('payModal').addEventListener('click',function(e){ if(e.target===this) closePay(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') closePay(); });
   function fmtTime(ms){ var s=Math.max(0,Math.floor(ms/1000)); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+  var lastAmtKey='';
+  // shows the amount to send: the full amount, or (after a short payment) exactly what is still missing; refreshed on every status poll
+  function amtUi(o){
+    var coin=o.coin||'ETH', cl=coinLabel(coin), part=!!(o.partial&&o.remaining), amt=part?o.remaining:(o.amount||o.eth), uri=part?o.uriRemain:o.uri, full=o.amount||o.eth;
+    var key=amt+'|'+uri+'|'+(o.received||''); if(key===lastAmtKey) return; lastAmtKey=key;
+    var msg=part?'<b>We received '+esc(o.received)+' '+coin+' of '+esc(full)+' '+coin+'.</b> Send exactly <b>'+esc(amt)+' '+coin+'</b> more to the same address (from the same wallet if you can). Your order is confirmed as soon as it arrives.':'';
+    ['partBox','mPartBox'].forEach(function(id){ var n=$(id); n.innerHTML=msg; n.classList.toggle('hide',!part); });
+    $('mSendLbl').innerHTML=part?'Send exactly this much <b>more</b> in <span class="cl">'+cl+'</span>:':'Send exactly this amount of <span class="cl">'+cl+'</span>:';
+    $('pEth').textContent=amt+' '+coin; $('hintAmt').textContent=amt+' '+coin; $('mHintAmt').textContent=amt+' '+coin; $('mAmt').textContent=amt+' '+coin; $('mQrAmt').textContent=amt+' '+coin+' + address';
+    $('pAddr').textContent=o.addr; $('mAddr').textContent=o.addr; $('mId').textContent=o.id.toUpperCase();
+    [['qr','qr'],['mQr','mQr']].forEach(function(p){ try{ var qr=qrcode(0,'M'); qr.addData(uri); qr.make(); $(p[0]).innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true}); if(p[0]==='mQr') $('mQr').classList.remove('hide'); }catch(e){ $(p[0]).innerHTML=''; if(p[0]==='mQr') $('mQr').classList.add('hide'); } });
+    $('mOpenW').href=uri; $('mOpenW').textContent='On this phone? Open in my '+coin+' wallet app'+(coin==='SOL'?' (Phantom, Solflare...)':' (MetaMask, Trust...)');
+    $('cpEth').onclick=function(){ copy(amt,this); }; $('cpAddr').onclick=function(){ copy(o.addr,this); }; $('mCpAmt').onclick=function(){ copy(amt,this); }; $('mCpAddr').onclick=function(){ copy(o.addr,this); };
+  }
+  var TWEET='Just ordered my Sproto Chess set from @RealNFTPrints! A limited run of 10 collector Chess Box\'s.';
+  function stickerHtml(o){
+    var seen={}, imgs='';
+    (o.items||[]).forEach(function(i){ if(!i.color||seen[i.color]) return; seen[i.color]=1; var u='shop-img/box4-'+encodeURIComponent(i.color)+'.jpg';
+      imgs+='<div style="display:inline-block;margin:6px 8px 0 0;text-align:center;vertical-align:top"><img class="zoomImg" src="'+u+'" alt="'+esc(i.name)+'" data-src="'+u+'" style="width:150px;max-width:100%;border-radius:8px;border:2px solid #111;display:block;cursor:zoom-in"><span class="hint" style="display:block;font-size:12px">Tap to enlarge</span><a href="'+u+'" download="sproto-chess-'+esc(i.color)+'.jpg" style="font-weight:700;font-size:14px">Save this image</a></div>'; });
+    return '<div class="note" style="margin:10px 0;background:#fff4cc;border-color:#d9a400"><b style="font-size:17px">Earn a free sticker by tweeting about your order!</b><br><span class="hint">Post this, and add the picture below. We will send you a free sticker.</span>'+
+      '<div class="addr" id="tweetTxt" style="text-align:left;margin:8px 0;white-space:normal;word-break:normal;overflow-wrap:break-word;font-family:inherit;font-size:15px">'+esc(TWEET)+'</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt red" id="cpTweet" style="flex:1;min-width:130px">Copy post</button><a class="bt" id="postX" href="https://x.com/intent/post?text='+encodeURIComponent(TWEET)+'" target="_blank" rel="noopener" style="flex:1;min-width:130px;text-align:center;text-decoration:none;line-height:44px;min-height:46px">Post on X</a></div>'+
+      '<p class="hint" style="margin:8px 0 0">&ldquo;Post on X&rdquo; opens X with the message already typed. X cannot attach pictures for you, so tap the photo icon and add the image of your color (save it first).</p><div>'+imgs+'</div></div>';
+  }
+  function openImg(src){ var b=$('imgBig'); b.src=src; $('imgSave').href=src; $('imgSave').setAttribute('download',src.split('/').pop()); $('imgMsg').textContent=''; $('imgBox').classList.remove('hide'); document.body.style.overflow='hidden'; }
+  function closeImg(){ $('imgBox').classList.add('hide'); document.body.style.overflow=''; }
+  document.addEventListener('click',function(e){ var t=e.target; if(t&&t.classList&&t.classList.contains('zoomImg')) openImg(t.getAttribute('data-src')); else if(t&&t.id==='imgBox') closeImg(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeImg(); });
+  $('imgClose').onclick=closeImg;
+  $('imgCopy').onclick=function(){ var m=$('imgMsg'), im=$('imgBig'); m.textContent='';
+    try{ var c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0);
+      c.toBlob(function(bl){ try{ navigator.clipboard.write([new ClipboardItem({'image/png':bl})]).then(function(){ m.textContent='Image copied. Paste it into your post.'; },function(){ m.textContent='Could not copy here. Press and hold the picture, or use Save image.'; }); }catch(e){ m.textContent='Could not copy here. Press and hold the picture, or use Save image.'; } },'image/png');
+    }catch(e){ m.textContent='Could not copy here. Press and hold the picture, or use Save image.'; } };
+  var NOTE_ETH='';
   function showOrder(id,token,o){
     order={id:id,token:token,o:o}; $('viewShop').classList.add('hide'); $('viewPay').classList.remove('hide'); window.scrollTo(0,0);
     try{ history.replaceState(null,'','?order='+encodeURIComponent(id)+'&t='+encodeURIComponent(token)); }catch(e){}
-    $('pId').textContent=o.id.toUpperCase(); $('pUsd').textContent=usd(o.totalCents); $('pEth').textContent=o.eth+' ETH (ERC20)'; $('pAddr').textContent=o.addr; $('pRate').textContent=Number(o.ethUsd).toLocaleString('en-US');
+    var coin=o.coin||'ETH', cl=coinLabel(coin), amt=o.amount||o.eth, sol=String(coin).toUpperCase()==='SOL';
+    Array.prototype.forEach.call(document.querySelectorAll('.cl'),function(n){ n.textContent=cl; }); Array.prototype.forEach.call(document.querySelectorAll('.cn'),function(n){ n.textContent=coin; });
+    if(!NOTE_ETH) NOTE_ETH=$('impNote').innerHTML;
+    $('impNote').innerHTML=sol?'<b>Important:</b> send <b>exactly</b> the amount shown above, in <b>SOL (the normal Solana coin)</b> on the Solana network, in <b>one payment if you can</b>. Not USDC or any other token. Send it from your own wallet app (Phantom, Solflare, Backpack...), not from an exchange: some exchanges take a fee out of the amount, and then it cannot be matched. The amount is how we know the payment is yours, so please send exactly that. If you ever send a little less, this page shows how much more to send (send it from the same wallet) and your order is confirmed once the total is reached. You have <b id="pCount"></b> left. If the exact amount does not arrive in time, the order is cancelled automatically.':NOTE_ETH;
+    $('confT').textContent=sol?'usually under a minute':'usually 1 to 2 minutes';
+    $('qrCap').textContent=sol?'Scan with Phantom, Solflare, Backpack or most Solana wallets: it fills in the address and the amount.':'Scan with MetaMask, Coinbase Wallet, Trust, Rainbow or most wallets: it fills in the address and the amount.';
+    $('mCap').textContent=sol?'Scan with Phantom, Solflare, Backpack or most Solana wallets: it opens a payment to our address with your exact amount filled in.':'Scan with MetaMask, Coinbase Wallet, Trust, Rainbow and most wallets: it opens a payment to our address with your exact amount filled in.';
+    $('pId').textContent=o.id.toUpperCase(); $('pUsd').textContent=usd(o.totalCents); $('pRate').textContent=Number(o.rate||o.ethUsd).toLocaleString('en-US');
     Array.prototype.forEach.call(document.querySelectorAll('.holdn'),function(n){ n.textContent=Math.round((o.expires-o.created)/60000); });
     
-    function drawQr(txt){ try{ var qr=qrcode(0,'M'); qr.addData(txt); qr.make(); $('qr').innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true}); }catch(e){ $('qr').innerHTML=''; } }
-    drawQr('ethereum:'+o.addr+'@1?value='+o.wei);
-    $('cpEth').onclick=function(){ copy(o.eth,this); }; $('cpAddr').onclick=function(){ copy(o.addr,this); };
-    $('hintAmt').textContent=o.eth+' ETH (ERC20)'; $('mHintAmt').textContent=o.eth+' ETH (ERC20)'; $('mId').textContent=o.id.toUpperCase(); $('mAmt').textContent=o.eth+' ETH (ERC20)'; $('mAddr').textContent=o.addr;
-    // the QR holds the address and exactly the ETH amount shown (value is in wei: the same number written out in full)
-    try{ var q2=qrcode(0,'M'); q2.addData('ethereum:'+o.addr+'@1?value='+o.wei); q2.make(); $('mQr').innerHTML=q2.createSvgTag({cellSize:4,margin:0,scalable:true}); }catch(e){ $('mQr').classList.add('hide'); }
-    $('mCpAmt').onclick=function(){ copy(o.eth,this); }; $('mCpAddr').onclick=function(){ copy(o.addr,this); };
-    $('cancelBtn').onclick=function(){ if(!confirm('Cancel this order? Do not send ETH if you cancel.')) return; var b=this; b.disabled=true; call({op:'cancel',id:order.id,token:order.token}).then(function(j){ order.o=j.order; closePay(); apply(j.order); ls('spc_order',null); }).catch(function(e){ b.disabled=false; alert(e.message); }); };
+    lastAmtKey=''; amtUi(o);
+    $('fromSave').onclick=function(){ var w=$('fromWallet').value.trim(), m=$('fromMsg'); if(!w){ m.textContent='Paste your wallet address first.'; return; } call({op:'sender',id:order.id,token:order.token,wallet:w}).then(function(){ m.textContent='Saved.'; }).catch(function(e){ m.textContent=e.message; }); };
+    $('cancelBtn').onclick=function(){ if(!confirm('Cancel this order? Do not send '+coin+' if you cancel.')) return; var b=this; b.disabled=true; call({op:'cancel',id:order.id,token:order.token}).then(function(j){ order.o=j.order; closePay(); apply(j.order); ls('spc_order',null); }).catch(function(e){ b.disabled=false; alert(e.message); }); };
     $('payNow').onclick=function(){ openPay(); }; $('mClose').onclick=closePay;
     if(o.status==='pending' && !modalShown){ modalShown=true; openPay(); }
     var h=''; o.items.forEach(function(i){ h+='<div class="row"><span>'+i.qty+' &times; '+esc(i.name)+'</span><b>'+usd(i.lineCents)+'</b></div>'; });
@@ -405,16 +551,19 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
   function apply(o){
     var st=$('payStatus'), now=Date.now();
     if(o.status==='pending'){
-      var left=o.expires-now;
-      if(left>0){ st.className='status'; st.textContent=(o.received?'Partial payment seen. Please send the rest. ':'Waiting for your payment… ')+''; $('pCount').textContent=fmtTime(left); $('mCount').textContent=fmtTime(left); }
+      amtUi(o); var left=o.expires-now;
+      if(left>0){ st.className='status'; st.textContent=(o.partial?'Partial payment received. Please send the rest. ':'Waiting for your payment… ')+''; $('pCount').textContent=fmtTime(left); $('mCount').textContent=fmtTime(left); }
       else { $('pCount').textContent='0:00'; st.className='status'; st.textContent='Time is up. Checking for your payment one last time…'; }
       $('payBox').classList.remove('hide'); $('doneBox').classList.add('hide'); $('cancelBtn').classList.remove('hide');
     } else {
       clearInterval(tick); closePay(); $('cancelBtn').classList.add('hide'); if(o.status==='cancelled'||o.status==='expired') clearInterval(poll);
       $('payBox').classList.add('hide'); $('doneBox').classList.remove('hide');
-      if(o.status==='expired'||o.status==='cancelled'){ st.className='status'; st.textContent='Order cancelled'; $('doneBox').innerHTML='<p>'+(o.status==='cancelled'?'You cancelled this order.':'No payment arrived within the time limit, so this order was cancelled.')+' Please start a new order if you still want one.</p><p><b>Sent ETH already, or having a problem with your payment?</b> Contact:</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><a class="bt" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://x.com/angelaeon777" target="_blank" rel="noopener">X</a><a class="bt ghost" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://t.me/mehoyminoy" target="_blank" rel="noopener">Telegram</a></div><p>Give us order number <b>'+esc(o.id.toUpperCase())+'</b>.</p><a class="bt red" style="display:inline-block;text-decoration:none;line-height:44px" href="shop.html">Start over</a>'; }
-      else { clearInterval(poll); st.className='status ok'; st.textContent=o.status==='shipped'?'Shipped!':'Payment received, thank you!';
-        $('doneBox').innerHTML='<p><b>Confirmed!</b> We received your payment for order <b>'+esc(o.id.toUpperCase())+'</b> ('+esc(o.eth)+' ETH (ERC20)). We will pack it and ship it with USPS. Sold by 3DPRINTYOURNFT.</p>'+(o.txHash?'<p><a href="https://etherscan.io/tx/'+encodeURIComponent(o.txHash)+'" target="_blank" rel="noopener">View your transaction</a></p>':'')+(o.tracking?'<p><b>USPS tracking number:</b> <span class="addr" style="display:inline-block;padding:4px 8px">'+esc(o.tracking)+'</span></p>':'<p>You will get a tracking number once it ships. Come back to this page to see it.</p>');
+      if(o.status==='expired'||o.status==='cancelled'){ st.className='status'; st.textContent='Order cancelled'; $('doneBox').innerHTML='<p>'+(o.status==='cancelled'?'You cancelled this order.':(o.received?'We received '+esc(o.received)+' '+esc(o.coin||'ETH')+' but not the full amount before the time limit, so this order was not confirmed. <b>Your money is not lost:</b> contact us (below) with your order number and we will complete the order or refund it.':'No payment arrived within the time limit, so this order was cancelled.'))+' Please start a new order if you still want one.</p><p><b>Sent crypto already, or having a problem with your payment?</b> Contact:</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><a class="bt" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://x.com/RealNFTPrints" target="_blank" rel="noopener">X</a><a class="bt ghost" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://t.me/mehoyminoy" target="_blank" rel="noopener">Telegram</a></div><p>Or email honestbusiness@fastmail.com. Give us order number <b>'+esc(o.id.toUpperCase())+'</b>.</p><a class="bt red" style="display:inline-block;text-decoration:none;line-height:44px" href="shop.html">Start over</a>'; }
+      else { clearInterval(poll); st.className='status ok'; st.textContent=o.status==='shipped'?'Shipped!':'Order confirmed!';
+        $('doneBox').innerHTML='<p><b>'+(o.status==='shipped'?'Order confirmed, and shipped!':'Order confirmed!')+'</b>'+(o.seqFrom&&o.seqFrom<=(o.stockTotal||10)?' You are <b>'+(o.seqTo>o.seqFrom?o.seqFrom+'&ndash;'+Math.min(o.seqTo,o.stockTotal||10):o.seqFrom)+'/'+(o.stockTotal||10)+'</b>.':'')+' An email will be sent out with your tracking number soon. Contact <a href="https://x.com/RealNFTPrints" target="_blank" rel="noopener">https://x.com/RealNFTPrints</a> or <a href="mailto:honestbusiness@fastmail.com">honestbusiness@fastmail.com</a> for issues with your order.</p><div class="note" style="margin:10px 0"><b>Your order</b><br>'+o.items.map(function(i){ return i.qty+' &times; '+esc(i.name); }).join('<br>')+'<br><br><b>Ship to:</b><br>'+esc(o.shipFull||o.shipTo).replace(/\n/g,'<br>')+'<br><br><b>Total paid:</b> '+usd(o.totalCents)+' ('+esc(o.amount||o.eth)+' '+esc(String(o.coin||'ETH').toUpperCase())+')<br><b>Order number:</b> '+esc(o.id.toUpperCase())+' <button type="button" class="bt ghost" id="cpOrderNo" style="min-height:34px;font-size:14px;padding:0 10px;margin-left:6px">Copy</button><br><span class="hint">Wrong address? Email honestbusiness@fastmail.com right away, before it ships.</span></div>'+stickerHtml(o)+'<p class="hint">Preorder: sets will be shipped ASAP when the preorder of all 10 Chess Box\'s are sold out, or you get a full refund within 30 days of the first confirmed payment.</p>'+(o.txHash?'<p><a href="'+(String(o.coin).toUpperCase()==='SOL'?'https://solscan.io/tx/':'https://etherscan.io/tx/')+encodeURIComponent(o.txHash)+'" target="_blank" rel="noopener">View your transaction</a></p>':'')+(o.tracking?'<p><b>USPS tracking number:</b> <span class="addr" style="display:inline-block;padding:4px 8px">'+esc(o.tracking)+'</span></p>':'<p>You will get a tracking number once it ships. Come back to this page to see it.</p>');
+        var hh=document.querySelector('#viewPay h2'); if(hh) hh.textContent='Your order';
+        var cb=$('cpOrderNo'); if(cb) cb.onclick=function(){ copy(o.id.toUpperCase(),this); };
+        var ct=$('cpTweet'); if(ct) ct.onclick=function(){ copy(TWEET,this); };
         ls('spc_order',null); }
     }
   }
@@ -423,7 +572,10 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
   function init(){
     var inGame=/[?&]from=game/.test(location.search);
     call({op:'config'}).then(function(c){
-      CFG=c; updPrice();
+      CFG=c; var pm=c.pay||{eth:true,sol:false}; PAY=pm.eth?'eth':'sol';
+      $('payPickWrap').classList.toggle('hide',!(pm.eth&&pm.sol)); $('payPick').querySelector('input[value="'+PAY+'"]').checked=true; setPayUi();
+      Array.prototype.forEach.call(document.querySelectorAll('input[name=paymethod]'),function(r){ r.addEventListener('change',function(){ if(r.checked){ PAY=r.value; setPayUi(); } }); });
+      updPrice(); renderStock(c.stock); setInterval(pollStock,20000);
       $('state').innerHTML='<option value="">Select</option>'+c.states.map(function(s){return '<option>'+s+'</option>';}).join('');
       $('country').innerHTML=c.countries.map(function(x){CNAME[x[0]]=x[1]; return '<option value="'+x[0]+'">'+esc(x[1])+'</option>';}).join(''); $('country').value='US'; applyCountry();
       renderColors(); drawFallback();
@@ -434,7 +586,7 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
       else start();
     }).catch(function(e){ $('closed').textContent='Could not load the shop: '+e.message+'. Please refresh.'; $('closed').classList.remove('hide'); });
   }
-  function start(){ var c=ls('spc_cart'); if(Array.isArray(c)) cart=c.filter(function(i){return colorOf(i.color)&&i.qty>=1;}); renderCart(); requote(); }
+  function start(){ var c=ls('spc_cart'); if(Array.isArray(c)) cart=c.filter(function(i){return colorOf(i.color)&&i.qty>=1;}); renderCart(); requote(); if(CFG&&CFG.stock&&(CFG.stock.soldOut||CFG.stock.left<=0)) renderStock(CFG.stock); }
   init();
 })();
 </script>
