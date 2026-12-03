@@ -282,7 +282,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   function usd(c){return '$'+(c/100).toFixed(2);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function call(body){
-    return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {error:'Server error, try again'};});}).then(function(j){ if(j&&j.error) throw new Error(j.error); return j; });
+    return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {error:'Server error, try again'};});}).then(function(j){ if(j&&j.error){ var er=new Error(j.error); er.isApi=(j.error!=='Server error, try again'); throw er; } return j; });
   }
   function sw(c){ return '<span class="sw"><b style="background:'+c.sw[0]+'"></b><b style="background:'+c.sw[1]+'"></b></span>'; }
   function colorOf(id){ return CFG.colors.filter(function(c){return c.id===id;})[0]; }
@@ -442,16 +442,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   $('email').addEventListener('input',syncBtn); $('email').addEventListener('change',syncBtn);
   $('agree').addEventListener('change',syncBtn); $('ackSafety').addEventListener('change',syncBtn); $('agreeDuties').addEventListener('change',syncBtn);
   function addr(){ var us=isUS(); return {country:$('country').value,name:$('name').value,line1:$('line1').value,line2:$('line2').value,city:$('city').value,state:us?$('state').value:$('region').value,zip:us?$('zip').value.replace(/[^0-9]/g,'').slice(0,5):$('zip').value,phone:$('phone').value}; }
+  var lastSig='';
+  function sigNow(){ var a=addr(); return [a.country,a.state,a.zip,JSON.stringify(cart)].join('|'); }
   function requote(){
     clearTimeout(qTimer); quote=null; syncBtn(); $('sumBox').classList.add('hide'); $('coErr').classList.add('hide');
-    var a=addr(); if(!cart.length||!a.country) return;
+    var a=addr(); lastSig=sigNow(); if(!cart.length||!a.country) return;
     if(a.country==='US'&&(!a.state||a.zip.length!==5)) return;
     var seq=++qSeq; qTimer=setTimeout(function(){
-      call({op:'quote',items:cart,address:{country:a.country,state:a.state,zip:a.zip}}).then(function(j){
-        if(seq!==qSeq) return; quote=j.quote; renderQuote();
-      }).catch(function(e){ if(seq!==qSeq) return; alertBox(e.message); });
-    },300);
+      var slow=setTimeout(function(){ if(seq===qSeq&&!quote){ var e=$('coErr'); e.textContent='Still calculating your shipping, this is taking longer than usual. Trying again...'; e.classList.remove('hide'); } },4000);
+      // never gives up: a network or server hiccup is retried (1s, 2s, 3s ... every 5s) until the price arrives or the buyer changes something
+      (function attempt(n){
+        if(seq!==qSeq){ clearTimeout(slow); return; }
+        call({op:'quote',items:cart,address:{country:a.country,state:a.state,zip:a.zip}}).then(function(j){
+          clearTimeout(slow); if(seq!==qSeq) return; quote=j.quote; $('coErr').classList.add('hide'); renderQuote();
+        }).catch(function(e){
+          if(seq!==qSeq){ clearTimeout(slow); return; }
+          if(e&&e.isApi){ clearTimeout(slow); alertBox(e.message); return; }   // a real answer such as "check your ZIP": show it
+          setTimeout(function(){ attempt(n+1); },Math.min(1000*(n+1),5000));
+        });
+      })(0);
+    },150);
   }
+  window.addEventListener('online',function(){ try{ if(!quote&&cart.length) requote(); }catch(e){} });
   function renderQuote(){
     var q=quote, h='';
     q.items.forEach(function(i){ h+='<div class="row"><span>'+i.qty+' &times; '+esc(i.name)+'</span><b>'+usd(i.lineCents)+'</b></div>'; });
@@ -461,7 +473,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     $('sumRows').innerHTML=h; $('intlNote').classList.toggle('hide',!q.international); $('sumBox').classList.remove('hide'); syncBtn();
   }
   ['line1','city','line2','name'].forEach(function(i){ $(i).addEventListener('input',function(){ $('coErr').classList.add('hide'); }); });
-  $('state').addEventListener('change',requote); $('zip').addEventListener('input',requote);
+  ['change','input','blur'].forEach(function(ev){ $('state').addEventListener(ev,requote); $('zip').addEventListener(ev,function(){ if(sigNow()!==lastSig) requote(); }); $('region').addEventListener(ev,function(){ if(sigNow()!==lastSig) requote(); }); });
+  $('state').removeEventListener('input',requote); $('state').removeEventListener('blur',requote);
+  $('state').addEventListener('input',function(){ if(sigNow()!==lastSig) requote(); }); $('state').addEventListener('blur',function(){ if(sigNow()!==lastSig) requote(); });
+  // safety net: phone autofill, paste and password managers can change the address without the events above. Every second, if the address or cart changed, look up shipping again.
+  setInterval(function(){ try{ if(!$('viewShop').classList.contains('hide') && sigNow()!==lastSig) requote(); }catch(e){} },800);
   $('country').addEventListener('change',function(){ applyCountry(); requote(); });
 
   // ---- place order ----
