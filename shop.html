@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#3D9141">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Buy Physical Sproto Chess</title>
 <meta name="description" content="Sproto Chess physical chess box set with pieces. The chess box and board are 9.5 x 9.5 inches. Choose your colors and pay with ETH or SOL.">
@@ -108,6 +109,7 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 .status.ok{background:#b9f0b9}
 .steps{padding-left:20px;margin:6px 0}
 .cartbadge{background:var(--red);color:#fff;border-radius:99px;padding:1px 9px;margin-left:6px;font-size:14px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,label,summary{touch-action:manipulation}.modal{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.shopfoot{padding-bottom:env(safe-area-inset-bottom)}input,select,textarea{font-size:16px}
 </style>
 </head>
 <body>
@@ -123,6 +125,7 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 <div id="closed" class="err hide">Checkout is not open yet. Please check back soon.</div>
 
 <div id="viewShop">
+<div id="myOrdersShop"></div>
   <div class="grid">
     <div class="card">
       <div class="photo" id="photo">
@@ -225,6 +228,7 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 </div>
 
 <div id="viewPay" class="hide">
+<div id="myOrdersPay"></div>
   <div class="card">
     <h2>Pay with <span class="cl">ETH (ERC20)</span></h2>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="status" id="payStatus" style="margin:0">Waiting for your payment&hellip;</div><button class="bt ghost" id="cancelBtn" type="button" style="min-height:40px;font-size:15px;padding:0 14px">Cancel order</button></div>
@@ -537,8 +541,30 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
     $('mOpenW').href=uri; $('mOpenW').textContent='On this phone? Open in my '+coin+' wallet app'+(coin==='SOL'?' (Phantom, Solflare...)':' (MetaMask, Trust...)');
     $('cpEth').onclick=function(){ copy(amt,this); }; $('cpAddr').onclick=function(){ copy(o.addr,this); }; $('mCpAmt').onclick=function(){ copy(amt,this); }; $('mCpAddr').onclick=function(){ copy(o.addr,this); };
   }
+  // ---- all orders placed from this browser ----
+  function myList(){ var a=ls('spc_orders'); return Array.isArray(a)?a.filter(function(x){return x&&x.id&&x.token;}):[]; }
+  function remember(id,token){ var a=myList(); if(a.some(function(x){return x.id===id;})) return; a.unshift({id:id,token:token}); ls('spc_orders',a.slice(0,30)); }
+  var STL={pending:'Waiting for payment',paid:'Paid',shipped:'Shipped',expired:'Expired',cancelled:'Cancelled'};
+  function renderMyOrders(){
+    var a=myList(), inPay=!$('viewPay').classList.contains('hide'), box=inPay?$('myOrdersPay'):$('myOrdersShop'), other=inPay?$('myOrdersShop'):$('myOrdersPay');
+    other.innerHTML=''; if(a.length<(inPay?2:1)){ box.innerHTML=''; return; }
+    box.innerHTML='<div class="note" style="margin:10px 0"><b>My orders on this device ('+a.length+')</b><div id="moRows" style="margin-top:6px">Loading...</div></div>';
+    Promise.all(a.map(function(x){ return call({op:'status',id:x.id,token:x.token}).then(function(j){ return {x:x,o:j.order}; }).catch(function(e){ return {x:x,gone:/not found/i.test(e.message)}; }); })).then(function(rs){
+      var keep=rs.filter(function(r){return !r.gone;}).map(function(r){return r.x;}); if(keep.length!==a.length) ls('spc_orders',keep);
+      var rows=$('moRows'); if(!rows) return; rows.innerHTML='';
+      rs.filter(function(r){return !r.gone;}).forEach(function(r){
+        var o=r.o, d=document.createElement('div'); d.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px dashed #c9b87a';
+        var st=o?(o.soldOut&&o.status==='expired'?'Sold out':STL[o.status]||o.status):'Could not load', sets=o?o.items.reduce(function(t,i){return t+i.qty;},0):0, cur=order&&order.id===r.x.id&&inPay;
+        d.innerHTML='<b style="min-width:92px">'+esc(r.x.id.toUpperCase())+'</b><span style="flex:1;min-width:150px">'+(o?sets+' set'+(sets>1?'s':'')+' &middot; '+usd(o.totalCents)+' &middot; <b>'+esc(st)+'</b>':esc(st))+'</span>';
+        if(o&&!cur){ var b=document.createElement('button'); b.type='button'; b.className='bt ghost'; b.style.cssText='min-height:36px;font-size:14px;padding:0 12px'; b.textContent='Open'; b.onclick=function(){ showOrder(r.x.id,r.x.token,o); }; d.appendChild(b); }
+        else if(cur){ d.insertAdjacentHTML('beforeend','<span class="hint">viewing</span>'); }
+        rows.appendChild(d);
+      });
+    });
+  }
   var NOTE_ETH='';
   function showOrder(id,token,o){
+    remember(id,token); ls('spc_order',{id:id,token:token});
     order={id:id,token:token,o:o}; $('viewShop').classList.add('hide'); $('viewPay').classList.remove('hide'); window.scrollTo(0,0);
     try{ history.replaceState(null,'','?order='+encodeURIComponent(id)+'&t='+encodeURIComponent(token)); }catch(e){}
     var coin=o.coin||'ETH', cl=coinLabel(coin), amt=o.amount||o.eth, sol=String(coin).toUpperCase()==='SOL';
@@ -560,7 +586,7 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
     h+='<div class="row"><span>Shipping</span><b>'+usd(o.shippingCents)+'</b></div><div class="row"><span>'+esc(o.taxLabel)+'</span><b>'+usd(o.taxCents)+'</b></div><div class="row tot"><span>Total</span><span>'+usd(o.totalCents)+'</span></div>';
     $('paySum').innerHTML=h; $('payShip').textContent='Shipping to: '+o.shipTo;
     apply(o); clearInterval(poll); clearInterval(tick);
-    poll=setInterval(refresh,10000); tick=setInterval(function(){ apply(order.o); },1000); refresh();
+    poll=setInterval(refresh,10000); tick=setInterval(function(){ apply(order.o); },1000); refresh(); renderMyOrders();
   }
   function copy(t,btn){ var done=function(){ var old=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){btn.textContent=old;},1400); }; try{ navigator.clipboard.writeText(t).then(done,function(){ fb(); }); }catch(e){ fb(); } function fb(){ var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); done(); } }
   function refresh(){
@@ -604,7 +630,7 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
       else start();
     }).catch(function(e){ $('closed').textContent='Could not load the shop: '+e.message+'. Please refresh.'; $('closed').classList.remove('hide'); });
   }
-  function start(){ var c=ls('spc_cart'); if(Array.isArray(c)) cart=c.filter(function(i){return colorOf(i.color)&&i.qty>=1;}); renderCart(); requote(); if(CFG&&CFG.stock&&(CFG.stock.soldOut||CFG.stock.left<=0)) renderStock(CFG.stock); }
+  function start(){ renderMyOrders(); var c=ls('spc_cart'); if(Array.isArray(c)) cart=c.filter(function(i){return colorOf(i.color)&&i.qty>=1;}); renderCart(); requote(); if(CFG&&CFG.stock&&(CFG.stock.soldOut||CFG.stock.left<=0)) renderStock(CFG.stock); }
   init();
 })();
 </script>
