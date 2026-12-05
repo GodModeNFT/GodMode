@@ -187,6 +187,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
       <label class="f"><span id="zipLbl">ZIP code *</span><input id="zip" type="text" inputmode="numeric" maxlength="20" autocomplete="postal-code"></label>
     </div>
     <label class="f">Phone number (optional)<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 555 123 4567"></label>
+    <div id="taxRow" class="hide"><label class="f"><span id="taxLbl">Tax ID (optional)</span><input id="taxId" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"></label><p class="hint" id="taxHint" style="margin:-6px 0 12px"></p></div>
     <p class="hint" id="shipHint">We ship worldwide. For orders outside the United States a phone number helps the carrier deliver.</p>
 
     <div id="sumBox" class="hide" style="margin-top:16px">
@@ -380,12 +381,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   var NUM_FIRST={US:1,CA:1,GB:1,IE:1,AU:1,NZ:1,FR:1,SG:1,HK:1,MY:1,PH:1,TH:1,IN:1,ZA:1,IL:1,SA:1,AE:1,KR:0};
   function isUS(){ return $('country').value==='US'; }
   var NOPOST='HK AE QA KW BH AO AG BS BZ BW BF BI CM CF TD KM CG CD CK DJ DM GQ ER FJ GM GH GD GY KI LY ML MR NR NU KP RW KN ST SC SL SB SR SY TL TG TO TV UG VU YE ZW'.split(' ');
+  function taxNorm(v){ return String(v||'').toUpperCase().replace(/[\s.\-\/]/g,''); }
+  function taxRule(){ var cc=$('country').value; return (CFG&&CFG.taxRules&&CFG.taxRules[cc])||null; }
+  function applyTax(){
+    var cc=$('country').value, r=taxRule(), row=$('taxRow'); if(!row) return;
+    if(cc==='US'){ row.classList.add('hide'); return; }
+    row.classList.remove('hide');
+    if(r){ $('taxLbl').textContent=r.name+' *'; $('taxHint').textContent=r.hint+' Customs in your country requires it. It is used only for the customs form.'; }
+    else { $('taxLbl').textContent='Tax ID / customs ID (optional)'; $('taxHint').textContent='Only if your country asks for one on imports. If you are not sure, leave it empty.'; }
+  }
+  function taxProblem(){ var r=taxRule(); if(!r||$('country').value==='US') return ''; var v=taxNorm($('taxId').value); if(!new RegExp(r.re).test(v)) return 'your '+r.name.split(' (')[0]; if(r.short&&!/[A-Za-z]{4}\s?\d{4}/.test($('line2').value)) return 'your short address code (4 letters + 4 numbers) in the apartment / building line'; return ''; }
   function applyCountry(){
     var us=isUS();
     $('state').classList.toggle('hide',!us); $('region').classList.toggle('hide',us);
     $('stateLbl').textContent=us?'State *':'State / province (optional)';
     $('zipLbl').textContent=us?'ZIP code *':(NOPOST.indexOf($('country').value)>=0?'Postal code (if you have one)':'Postal code *');
     $('zip').setAttribute('inputmode',us?'numeric':'text'); $('zip').maxLength=us?10:20;
+    applyTax();
     $('shipHint').textContent=us?'We ship worldwide. Orders outside the United States: choose your country at the top.':'Shipping is an estimate for tracked USPS delivery. Import duties, VAT and customs fees in your country are not included. A phone number helps the carrier deliver.';
   }
   function typedNum(){ var t=$('line1').value.split(',')[0], m=t.match(/^\s*(\d+[A-Za-z]?(?:[-\/]\d+[A-Za-z]?)?)(?=\s)/)||t.match(/\s(\d+[A-Za-z]?(?:[-\/]\d+[A-Za-z]?)?)\s*$/); return m?m[1]:''; }
@@ -456,6 +468,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     if(us&&!$('state').value) m.push('your state');
     if(us&&$('zip').value.replace(/\D/g,'').length!==5) m.push('a 5-digit ZIP code');
     if(!us&&NOPOST.indexOf($('country').value)<0&&$('zip').value.trim().length<3) m.push('your postal code');
+    var tp=taxProblem(); if(tp) m.push(tp);
     if(!m.length&&!quote) m.push('shipping is being calculated, one moment');
     if(!$('agree').checked) m.push('tick the terms box');
     if(!$('ackSafety').checked) m.push('tick the preorder and safety box');
@@ -465,7 +478,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   ['name','line1','line2','city','state','region','zip','phone','country'].forEach(function(id){ var e=$(id); if(e){ e.addEventListener('input',function(){ syncBtn(); }); e.addEventListener('change',function(){ syncBtn(); }); } });
   function EMAIL_OK(){ return /^\S+@\S+$/.test($('email').value.trim()); }
   $('email').addEventListener('input',syncBtn); $('email').addEventListener('change',syncBtn);
-  $('agree').addEventListener('change',syncBtn); $('ackSafety').addEventListener('change',syncBtn); $('agreeDuties').addEventListener('change',syncBtn);
+  $('taxId').addEventListener('input',syncBtn); $('line2').addEventListener('input',syncBtn); $('agree').addEventListener('change',syncBtn); $('ackSafety').addEventListener('change',syncBtn); $('agreeDuties').addEventListener('change',syncBtn);
   function addr(){ var us=isUS(); return {country:$('country').value,name:$('name').value,line1:$('line1').value,line2:$('line2').value,city:$('city').value,state:us?$('state').value:$('region').value,zip:us?$('zip').value.replace(/[^0-9]/g,'').slice(0,5):$('zip').value,phone:$('phone').value}; }
   var lastSig='';
   function sigNow(){ var a=addr(); return [a.country,a.state,a.zip,JSON.stringify(cart)].join('|'); }
@@ -508,7 +521,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   // ---- place order ----
   $('orderBtn').onclick=function(){
     $('coErr').classList.add('hide'); var b=$('orderBtn'); b.disabled=true; b.setAttribute('data-busy','1'); b.textContent='Creating your payment address…';
-    call({op:'order',email:$('email').value,items:cart,address:addr(),pay:PAY,agree:$('agree').checked,ackSafety:$('ackSafety').checked,agreeDuties:$('agreeDuties').checked}).then(function(j){
+    call({op:'order',email:$('email').value,items:cart,address:addr(),taxId:$('taxId').value,pay:PAY,agree:$('agree').checked,ackSafety:$('ackSafety').checked,agreeDuties:$('agreeDuties').checked}).then(function(j){
       ls('spc_order',{id:j.id,token:j.token}); ls('spc_cart',null); cart=[]; showOrder(j.id,j.token,j.order);
     }).catch(function(e){ alertBox(e.message); }).then(function(){ b.removeAttribute('data-busy'); setPayUi(); syncBtn(); });
   };
@@ -680,7 +693,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   function init(){
     var inGame=/[?&]from=game/.test(location.search);
     call({op:'config'}).then(function(c){
-      CFG=c; var pm=c.pay||{eth:true,sol:false}; PAY=pm.eth?'eth':'sol';
+      CFG=c; applyTax(); var pm=c.pay||{eth:true,sol:false}; PAY=pm.eth?'eth':'sol';
       $('payPickWrap').classList.toggle('hide',!(pm.eth&&pm.sol)); $('payPick').querySelector('input[value="'+PAY+'"]').checked=true; setPayUi();
       Array.prototype.forEach.call(document.querySelectorAll('input[name=paymethod]'),function(r){ r.addEventListener('change',function(){ if(r.checked){ PAY=r.value; setPayUi(); } }); });
       updPrice(); renderStock(c.stock); setInterval(pollStock,20000);
