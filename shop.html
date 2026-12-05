@@ -391,8 +391,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   function typedNum(){ var t=$('line1').value.split(',')[0], m=t.match(/^\s*(\d+[A-Za-z]?(?:[-\/]\d+[A-Za-z]?)?)(?=\s)/)||t.match(/\s(\d+[A-Za-z]?(?:[-\/]\d+[A-Za-z]?)?)\s*$/); return m?m[1]:''; }
   function line1Of(p,cc){ var num=p.housenumber||'', st=p.street||p.name||''; if(!num) return st; return NUM_FIRST[cc]?(num+' '+st):(st+' '+num); }
   // Photon (OpenStreetMap) first; if it finds nothing or is down, Nominatim (also OpenStreetMap) is asked once
-  function normPhoton(x){ var p=x.properties||{}; return {cc:(p.countrycode||'').toUpperCase(), house:p.housenumber||'', street:p.street||p.name||'', city:p.city||p.town||p.village||p.municipality||p.county||'', state:p.state||'', post:p.postcode||''}; }
-  function normNomi(x){ var a=x.address||{}; return {cc:(a.country_code||'').toUpperCase(), house:a.house_number||'', street:a.road||a.pedestrian||a.footway||a.neighbourhood||x.name||'', city:a.city||a.town||a.village||a.municipality||a.suburb||a.county||'', state:a.state||a.region||'', post:a.postcode||''}; }
+  function normPhoton(x){ var p=x.properties||{}; return {cc:(p.countrycode||'').toUpperCase(), house:p.housenumber||'', street:p.street||(p.type==='street'||p.osm_key==='highway'?p.name:'')||'', city:p.city||p.town||p.village||p.municipality||p.county||'', state:p.state||'', post:p.postcode||''}; }
+  function normNomi(x){ var a=x.address||{}; return {cc:(a.country_code||'').toUpperCase(), house:a.house_number||'', street:a.road||a.pedestrian||a.footway||'', city:a.city||a.town||a.village||a.municipality||a.suburb||a.county||'', state:a.state||a.region||'', post:a.postcode||''}; }
   function labelOf(r){ return [line1Of({housenumber:r.house||typedNum(),street:r.street},r.cc),r.city,(r.cc==='US'?(STATE_NAME[r.state]||r.state):r.state),r.post,CNAME[r.cc]||r.cc].filter(Boolean).join(', '); }
   function pickAddress(r){
     if(!CNAME[r.cc]){ $('sugList').classList.add('hide'); $('searchHint').textContent='Sorry, we cannot ship to that country.'; return; }
@@ -405,11 +405,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     $('line1').value=line1Of({housenumber:num,street:r.street},r.cc); $('city').value=r.city;
     if(r.cc==='US'){ var st=STATE_NAME[r.state]||''; $('state').value=st; $('zip').value=String(r.post).replace(/[^0-9-]/g,'').slice(0,10); }
     else { $('region').value=r.state; $('zip').value=r.post; }
-    $('sugList').classList.add('hide');  $('searchHint').textContent='Address filled in. Please check it below and add anything missing (apartment, postal code).';
+    $('sugList').classList.add('hide'); var miss=[]; if(!$('line1').value.trim()) miss.push('street address'); if(!$('city').value.trim()) miss.push('city'); if(r.cc==='US'&&!$('state').value) miss.push('state'); if(!$('zip').value.trim()&&NOPOST.indexOf(r.cc)<0) miss.push('ZIP / postal code'); $('searchHint').textContent=miss.length?'Address filled in, but please type the missing part below: '+miss.join(', ')+'. Also add apartment or unit if you have one.':'Address filled in. Please check it below and add anything missing (apartment, unit).';
     requote(); if(!$('name').value) $('name').focus();
   }
   function showSug(f){
-    if(!f.length){ $('sugList').innerHTML='<li style="cursor:default">No match found. Type your address in the boxes below, any address works.</li>'; $('sugList').classList.remove('hide'); return; }
+    if(!f.length){ $('sugList').innerHTML='<li style="cursor:default">No street address found. Type the street and number (for example 123 Main Street), or just fill in the boxes below, any address works.</li>'; $('sugList').classList.remove('hide'); return; }
     $('sugList').innerHTML=f.map(function(r,i){ return '<li tabindex="0" data-i="'+i+'">'+esc(labelOf(r))+'</li>'; }).join('');
     Array.prototype.forEach.call($('sugList').querySelectorAll('li[data-i]'),function(li){ var go=function(){ pickAddress(f[+li.getAttribute('data-i')]); }; li.onclick=go; li.onkeydown=function(e){ if(e.key==='Enter') go(); }; });
     $('sugList').classList.remove('hide');
@@ -424,11 +424,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
       var ctry=$('country').value, cn=CNAME[ctry]||'';
       var tries=[q, (ctry!=='US'&&cn&&q.toLowerCase().indexOf(cn.toLowerCase())<0)?q+', '+cn:null];
       jget('https://photon.komoot.io/api/?lang=en&limit=10&q='+encodeURIComponent(tries[1]||q)).then(function(j){
-        return (j.features||[]).map(normPhoton).filter(function(r){return r.cc&&(r.street||r.city);});
+        return (j.features||[]).map(normPhoton).filter(function(r){return r.cc&&r.street;});
       }).catch(function(){ return []; }).then(function(f){
         if(f.length) return f;
         return jget('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=en&q='+encodeURIComponent(q)).then(function(j){
-          return (j||[]).map(normNomi).filter(function(r){return r.cc&&(r.street||r.city);});
+          return (j||[]).map(normNomi).filter(function(r){return r.cc&&r.street;});
         }).catch(function(){ return null; });
       }).then(function(f){
         if(seq!==sugSeq||noSug) return;
