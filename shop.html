@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#3D9141">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Buy Physical Sproto Chess</title>
+<title>Buy Physical Sproto Chess</title><link rel="icon" type="image/png" sizes="32x32" href="shop-img/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="shop-img/favicon-16.png"><link rel="apple-touch-icon" href="shop-img/apple-touch-icon.png">
 <meta name="description" content="Sproto Chess physical chess box set with pieces. The chess box and board are 9.5 x 9.5 inches. Choose your colors and pay with ETH or SOL.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -91,6 +91,15 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 .pp input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .pp b{font-size:20px}.pp small{font-size:13px;font-weight:600;color:#44506b}
 .pp.on{background:var(--yellow);box-shadow:4px 4px 0 var(--lead)}
+#lb{position:fixed;inset:0;z-index:80;background:rgba(10,10,18,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#lb.on{display:flex}
+#lbImg{max-width:100%;min-width:min(86vw,440px);max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);object-fit:contain;border-radius:10px;background:#dfe5f0;touch-action:pan-y}
+#lbCap{color:#fff;font-weight:700;margin:10px 0 6px;text-align:center;font-size:16px}
+#lbDots{color:#bbb;font-size:14px;margin-bottom:4px}
+.lbb{position:absolute;background:#fff;color:#111;border:3px solid #111;border-radius:50%;width:52px;height:52px;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#lbX{top:max(10px,env(safe-area-inset-top));right:10px;font-size:26px}#lbP{left:8px;top:50%;margin-top:-26px}#lbN{right:8px;top:50%;margin-top:-26px}
+.photo.has img,.legend img{cursor:zoom-in}
+.photo.has::after{content:"Tap to enlarge";position:absolute;right:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;pointer-events:none}
 .hide{display:none!important}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:15px;font-weight:600;cursor:pointer}
 .discl{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line,#d9d9d9);border-left:4px solid #d97706;border-radius:10px;font-size:14px;line-height:1.45}
@@ -125,6 +134,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
 <div id="closed" class="err hide">Checkout is not open yet. Please check back soon.</div>
 
 <div id="viewShop">
+<div id="lb" role="dialog" aria-modal="true" aria-label="Enlarged photo"><button class="lbb" id="lbX" type="button" aria-label="Close">&times;</button><button class="lbb" id="lbP" type="button" aria-label="Previous">&#8249;</button><img id="lbImg" alt=""><div id="lbCap"></div><div id="lbDots"></div><button class="lbb" id="lbN" type="button" aria-label="Next">&#8250;</button></div>
 <div id="myOrdersShop"></div>
   <div class="grid">
     <div class="card">
@@ -246,12 +256,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
       <div id="qr"></div>
       <p class="hint" id="qrCap" style="text-align:center;margin:0 0 8px">Scan with MetaMask, Coinbase Wallet, Trust, Rainbow or most wallets: it fills in the address and the amount.</p>
       <p class="hint" style="text-align:center;margin:0 0 10px"><b>Type in the <span class="cn">ETH</span> amount exactly as shown here: <span id="hintAmt"></span></b></p>
-      <div class="note" id="impNote"><b>Important:</b> send <b>exactly</b> the amount shown above, in <b>ETH on the Ethereum network</b> (mainnet), in <b>one payment if you can</b>. The amount is how we know the payment is yours, so please send exactly that. If you ever send a little less, this page shows how much more to send (send it from the same wallet) and your order is confirmed once the total is reached. Other coins or networks cannot be recovered. You have <b id="pCount"></b> left. If the exact amount does not arrive in time, the order is cancelled automatically.</div>
-      <details style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">Sending a different amount, or in more than one payment?</summary>
-        <p class="hint" style="margin:6px 0">Tell us the wallet address you are sending <b>from</b> and we will match every payment from it to this order. Optional, but it makes sure a short or split payment is never missed.</p>
-        <input id="fromWallet" type="text" autocomplete="off" spellcheck="false" placeholder="Your wallet address (the one you send from)" style="width:100%;box-sizing:border-box;min-height:44px;font-size:16px">
+      <div class="note" id="impNote"><b>Important:</b> send <b>exactly</b> the amount shown above, in <b>ETH on the Ethereum network</b> (mainnet), in <b>one payment if you can</b>. The amount is how we know the payment is yours, so please send exactly that. If you sent less than the amount shown, press “I sent less than the amount shown” below and paste your wallet. We then attach that payment to this order and show the exact amount left to send. Other coins or networks cannot be recovered. You have <b id="pCount"></b> left. If the exact amount does not arrive in time, the order is cancelled automatically.</div>
+      <p style="margin:10px 0 4px"><button class="bt ghost" id="walOpen" type="button" style="min-height:44px">I sent less than the amount shown</button></p>
+      <div class="note hide" id="walBox" style="margin:10px 0;background:#fff8e1"><b>Sent less than the amount shown?</b>
+        <p class="hint" style="margin:6px 0">Paste the wallet address you sent <b>from</b> and press Save. We will find your payment, attach it to this order, and this page will show the exact amount still left to send. <b>Then send the rest from this same wallet.</b></p>
+        <input id="fromWallet" type="text" autocomplete="off" spellcheck="false" placeholder="Your wallet address (the one you sent from)" style="width:100%;box-sizing:border-box;min-height:44px;font-size:16px">
         <button class="bt ghost" id="fromSave" type="button" style="margin-top:6px">Save</button> <span class="hint" id="fromMsg"></span>
-      </details>
+      </div>
+      <p class="hint" style="margin:0 0 8px"><b>Sets are not held while you pay.</b> A set is only yours once your full payment arrives; if the last sets sell out first, your order is closed and your payment is refunded.</p>
       <p style="margin:12px 0 0;font-weight:700">Trouble with your payment? Contact:</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><a class="bt" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://x.com/RealNFTPrints" target="_blank" rel="noopener">X</a><a class="bt ghost" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://t.me/mehoyminoy" target="_blank" rel="noopener">Telegram</a><a class="bt ghost" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="mailto:honestbusiness@fastmail.com">Email</a></div><p class="hint" style="margin-top:0">Include your order number. Email: honestbusiness@fastmail.com</p>
       <p class="hint">Rate used: 1 <span class="cn">ETH</span> = <span id="pRate"></span> USD. This page updates by itself as soon as the payment is confirmed (<span id="confT">usually 1 to 2 minutes</span>).</p>
     </div>
@@ -290,6 +302,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   // ---- back link: inside the game or the website ----
   // ---- product ----
   var VIEWS=[{n:4,l:'Set up to play'},{n:3,l:'Box and board'},{n:1,l:'Inside the box'},{n:2,l:'Closed box'}], view=0;
+
+  // click a photo (or a piece) to see it big; arrows / swipe / Esc work
+  var LB={list:[],i:0};
+  function lbShow(){ var it=LB.list[LB.i]; if(!it) return; $('lbImg').src=it.src; $('lbImg').alt=it.alt; $('lbCap').textContent=it.alt; $('lbDots').textContent=LB.list.length>1?(LB.i+1)+' / '+LB.list.length:''; $('lbP').style.display=$('lbN').style.display=LB.list.length>1?'flex':'none'; }
+  function lbOpen(list,i){ LB.list=list; LB.i=i; lbShow(); $('lb').classList.add('on'); try{ document.body.style.overflow='hidden'; }catch(e){} }
+  function lbClose(){ $('lb').classList.remove('on'); try{ document.body.style.overflow=''; }catch(e){} }
+  function lbGo(d){ LB.i=(LB.i+d+LB.list.length)%LB.list.length; lbShow(); }
+  $('lbX').onclick=lbClose; $('lbP').onclick=function(){ lbGo(-1); }; $('lbN').onclick=function(){ lbGo(1); };
+  $('lb').addEventListener('click',function(e){ if(e.target===this) lbClose(); });
+  document.addEventListener('keydown',function(e){ if(!$('lb').classList.contains('on')) return; if(e.key==='Escape') lbClose(); else if(e.key==='ArrowLeft') lbGo(-1); else if(e.key==='ArrowRight') lbGo(1); });
+  (function(){ var x0=null; var im=$('lbImg'); im.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; },{passive:true}); im.addEventListener('touchend',function(e){ if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>50) lbGo(dx<0?1:-1); },{passive:true}); })();
+  $('phImg').addEventListener('click',function(){ var c=colorOf(color); lbOpen(VIEWS.map(function(v,i){ return {src:boxSrc(i,color),alt:'Sproto Chess set, '+c.name+' board: '+v.l}; }),view); });
+  (function(){ var imgs=Array.prototype.slice.call(document.querySelectorAll('.legend img')); var list=imgs.map(function(im){ return {src:im.src,alt:im.alt+' piece'}; }); imgs.forEach(function(im,i){ im.addEventListener('click',function(){ lbOpen(list,i); }); }); })();
   function boxSrc(v,c){ return 'shop-img/box'+VIEWS[v].n+'-'+c+'.jpg'; }
   function drawFallback(){
     var c=colorOf(color), h='';
@@ -548,11 +573,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   function amtUi(o){
     var coin=o.coin||'ETH', cl=coinLabel(coin), part=!!(o.partial&&o.remaining), amt=part?o.remaining:(o.amount||o.eth), uri=part?o.uriRemain:o.uri, full=o.amount||o.eth;
     var key=amt+'|'+uri+'|'+(o.received||''); if(key===lastAmtKey) return; lastAmtKey=key;
-    var msg=part?'<b>We received '+esc(o.received)+' '+coin+' of '+esc(full)+' '+coin+'.</b> Send exactly <b>'+esc(amt)+' '+coin+'</b> more to the same address (from the same wallet if you can). Your order is confirmed as soon as it arrives.':'';
+    var msg=part?'<b>We received '+esc(o.received)+' '+coin+' of '+esc(full)+' '+coin+'.</b> Send exactly <b>'+esc(amt)+' '+coin+'</b> more to the same address. <b>Send it from the same wallet you sent the first payment from.</b> Your order is confirmed as soon as it arrives.':'';
     ['partBox','mPartBox'].forEach(function(id){ var n=$(id); n.innerHTML=msg; n.classList.toggle('hide',!part); });
     $('mSendLbl').innerHTML=part?'Send exactly this much <b>more</b> in <span class="cl">'+cl+'</span>:':'Send exactly this amount of <span class="cl">'+cl+'</span>:';
     $('pEth').textContent=amt+' '+coin; $('hintAmt').textContent=amt+' '+coin; $('mHintAmt').textContent=amt+' '+coin; $('mAmt').textContent=amt+' '+coin; $('mQrAmt').textContent=amt+' '+coin+' + address';
-    $('pAddr').textContent=o.addr; $('mAddr').textContent=o.addr; $('mId').textContent=o.id.toUpperCase();
+    $('pAddr').textContent=o.addr; $('mAddr').textContent=o.addr; (function(){ var w=o.wallet||'', i=$('fromWallet'), m=$('fromMsg'), b=$('walBox'); if(i&&document.activeElement!==i&&!i.value) i.value=w; if(m) m.innerHTML=w?'<b style="color:#15803d">&#10003; Wallet saved for order '+o.id.toUpperCase()+': '+w.slice(0,6)+'&hellip;'+w.slice(-4)+'</b>':''; if(b){ b.style.background=w?'#e8f7ec':'#fff8e1'; if(w||o.partial) b.classList.remove('hide'); } var wo=$('walOpen'); if(wo&&(w||o.partial)) wo.classList.add('hide'); })(); $('mId').textContent=o.id.toUpperCase();
     [['qr','qr'],['mQr','mQr']].forEach(function(p){ try{ var qr=qrcode(0,'M'); qr.addData(uri); qr.make(); $(p[0]).innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true}); if(p[0]==='mQr') $('mQr').classList.remove('hide'); }catch(e){ $(p[0]).innerHTML=''; if(p[0]==='mQr') $('mQr').classList.add('hide'); } });
     $('mOpenW').href=uri; $('mOpenW').textContent='On this phone? Open in my '+coin+' wallet app'+(coin==='SOL'?' (Phantom, Solflare...)':' (MetaMask, Trust...)');
     $('cpEth').onclick=function(){ copy(amt,this); }; $('cpAddr').onclick=function(){ copy(o.addr,this); }; $('mCpAmt').onclick=function(){ copy(amt,this); }; $('mCpAddr').onclick=function(){ copy(o.addr,this); };
@@ -586,7 +611,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     var coin=o.coin||'ETH', cl=coinLabel(coin), amt=o.amount||o.eth, sol=String(coin).toUpperCase()==='SOL';
     Array.prototype.forEach.call(document.querySelectorAll('.cl'),function(n){ n.textContent=cl; }); Array.prototype.forEach.call(document.querySelectorAll('.cn'),function(n){ n.textContent=coin; });
     if(!NOTE_ETH) NOTE_ETH=$('impNote').innerHTML;
-    $('impNote').innerHTML=sol?'<b>Important:</b> send <b>exactly</b> the amount shown above, in <b>SOL (the normal Solana coin)</b> on the Solana network, in <b>one payment if you can</b>. Not USDC or any other token. Send it from your own wallet app (Phantom, Solflare, Backpack...), not from an exchange: some exchanges take a fee out of the amount, and then it cannot be matched. The amount is how we know the payment is yours, so please send exactly that. If you ever send a little less, this page shows how much more to send (send it from the same wallet) and your order is confirmed once the total is reached. You have <b id="pCount"></b> left. If the exact amount does not arrive in time, the order is cancelled automatically.':NOTE_ETH;
+    $('impNote').innerHTML=sol?'<b>Important:</b> send <b>exactly</b> the amount shown above, in <b>SOL (the normal Solana coin)</b> on the Solana network, in <b>one payment if you can</b>. Not USDC or any other token. Send it from your own wallet app (Phantom, Solflare, Backpack...), not from an exchange: some exchanges take a fee out of the amount, and then it cannot be matched. The amount is how we know the payment is yours, so please send exactly that. If you sent less than the amount shown, press “I sent less than the amount shown” below and paste your wallet. We then attach that payment to this order and show the exact amount left to send. You have <b id="pCount"></b> left. If the exact amount does not arrive in time, the order is cancelled automatically.':NOTE_ETH;
     $('confT').textContent=sol?'usually under a minute':'usually 1 to 2 minutes';
     $('qrCap').textContent=sol?'Scan with Phantom, Solflare, Backpack or most Solana wallets: it fills in the address and the amount.':'Scan with MetaMask, Coinbase Wallet, Trust, Rainbow or most wallets: it fills in the address and the amount.';
     $('mCap').textContent=sol?'Scan with Phantom, Solflare, Backpack or most Solana wallets: it opens a payment to our address with your exact amount filled in.':'Scan with MetaMask, Coinbase Wallet, Trust, Rainbow and most wallets: it opens a payment to our address with your exact amount filled in.';
@@ -594,7 +619,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     Array.prototype.forEach.call(document.querySelectorAll('.holdn'),function(n){ n.textContent=holdTxt(Math.round((o.expires-o.created)/60000)); });
     
     lastAmtKey=''; amtUi(o);
-    $('fromSave').onclick=function(){ var w=$('fromWallet').value.trim(), m=$('fromMsg'); if(!w){ m.textContent='Paste your wallet address first.'; return; } call({op:'sender',id:order.id,token:order.token,wallet:w}).then(function(){ m.textContent='Saved.'; }).catch(function(e){ m.textContent=e.message; }); };
+    $('walOpen').onclick=function(){ $('walBox').classList.remove('hide'); this.classList.add('hide'); };
+    $('fromSave').onclick=function(){ var w=$('fromWallet').value.trim(), m=$('fromMsg'); if(!w){ m.textContent='Paste your wallet address first.'; return; } call({op:'sender',id:order.id,token:order.token,wallet:w}).then(function(){ m.innerHTML='<b style="color:#15803d">&#10003; Wallet saved for order '+order.id.toUpperCase()+': '+w.slice(0,6)+'&hellip;'+w.slice(-4)+'</b>'; $('walBox').style.background='#e8f7ec'; order.wallet=w; m.innerHTML+=' <span class="hint">Looking for your payment, this page updates within a minute.</span>'; }).catch(function(e){ m.textContent=e.message; }); };
     $('cancelBtn').onclick=function(){ if(!confirm('Cancel this order? Do not send '+coin+' if you cancel.')) return; var b=this; b.disabled=true; call({op:'cancel',id:order.id,token:order.token}).then(function(j){ order.o=j.order; closePay(); apply(j.order); ls('spc_order',null); }).catch(function(e){ b.disabled=false; alert(e.message); }); };
     $('payNow').onclick=function(){ openPay(); }; $('mClose').onclick=closePay;
     if(o.status==='pending' && !modalShown){ modalShown=true; openPay(); }
@@ -605,6 +631,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     poll=setInterval(refresh,10000); tick=setInterval(function(){ apply(order.o); },1000); refresh(); renderMyOrders();
   }
   function copy(t,btn){ var done=function(){ var old=btn.textContent; btn.textContent='Copied!'; setTimeout(function(){btn.textContent=old;},1400); }; try{ navigator.clipboard.writeText(t).then(done,function(){ fb(); }); }catch(e){ fb(); } function fb(){ var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); done(); } }
+  function shareText(o){
+    var url='https://godmodenft.com/shop';
+    return 'Just locked in my Sproto Chess set ♟️ A real 3D-printed chess box, only 10 made. Sets ship once all 10 are sold, so help me get mine out the door! Grab one before they are gone: '+url+' @RealNFTPrints #SprotoChess';
+  }
+  function shareCode(o){ var n=String((o.items&&o.items[0]&&o.items[0].name)||''); return /black/i.test(n)?'bw':/green/i.test(n)?'go':'rb'; }
+  function shareBox(o){
+    if(o.status==='shipped') return '';
+    return '<div class="note" style="margin:10px 0;background:#fff7d6"><b>Help get all 10 sets sold so everyone\'s order ships!</b><br>Sets only ship once all 10 are sold (or everyone gets a refund after 30 days). The fastest way to help is to tell people. Share this post on X, or copy it and post it anywhere:'+
+      '<img id="shImg" src="shop-img/share-'+shareCode(o)+'.jpg" alt="I just bought my Sproto Chess set" style="width:100%;display:block;margin:8px 0 6px;border:3px solid var(--lead);border-radius:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><a class="bt ghost" id="shDl" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="shop-img/share-'+shareCode(o)+'.jpg" download="my-sproto-chess.jpg">Save image</a><button type="button" class="bt ghost" id="shImgCp" style="flex:1;min-height:46px;font-size:16px">Copy image</button></div><p class="hint" style="margin:0 0 6px">Attach the image to your post. X can\'t add it for you, so save or copy it, then paste or attach it.</p>'+'<textarea id="shTxt" rows="5" style="width:100%;box-sizing:border-box;margin:8px 0;font:inherit;font-size:16px;padding:8px;border:3px solid var(--lead);border-radius:10px">'+esc(shareText(o))+'</textarea>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="bt" id="shX" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="#" target="_blank" rel="noopener">Share on X</a><button type="button" class="bt ghost" id="shCp" style="flex:1;min-height:46px;font-size:16px">Copy post</button></div></div>';
+  }
+  function wireShare(){
+    var t=$('shTxt'), x=$('shX'), c=$('shCp'); if(!t||!x||!c) return;
+    var up=function(){ x.href='https://x.com/intent/post?text='+encodeURIComponent(t.value); };
+    up(); t.addEventListener('input',up); c.onclick=function(){ copy(t.value,this); };
+    var ib=$('shImgCp'), im=$('shImg');
+    if(ib&&im) ib.onclick=function(){ var btn=this, old=btn.textContent;
+      var say=function(m){ btn.textContent=m; setTimeout(function(){ btn.textContent=old; },2200); };
+      try{ var cv=document.createElement('canvas'); cv.width=im.naturalWidth||1200; cv.height=im.naturalHeight||675; cv.getContext('2d').drawImage(im,0,0);
+        cv.toBlob(function(b){ try{ navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){ say('Image copied!'); },function(){ say('Use Save image'); }); }catch(e){ say('Use Save image'); } },'image/png');
+      }catch(e){ say('Use Save image'); } };
+  }
   function refresh(){
     call({op:'status',id:order.id,token:order.token}).then(function(j){ order.o=j.order; apply(j.order); }).catch(function(e){ if(/not found/i.test(e.message)) { ls('spc_order',null); } });
   }
@@ -618,12 +666,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     } else {
       clearInterval(tick); closePay(); $('cancelBtn').classList.add('hide'); if(o.status==='cancelled'||o.status==='expired') clearInterval(poll);
       $('payBox').classList.add('hide'); $('doneBox').classList.remove('hide');
-      if(o.status==='expired'||o.status==='cancelled'){ st.className='status'; st.textContent=o.soldOut?'Sold out':'Order cancelled'; $('doneBox').innerHTML='<p>'+(o.soldOut?'<b>Sorry, all 10 sets were taken before this order was fully paid.</b> A set is only filled when an order is fully paid, and the 10 sets went to the orders paid first. '+(o.received?'We received '+esc(o.received)+' '+esc(o.coin||'ETH')+' for this order and <b>will refund it in full</b> in the same coin. Contact us (below) with your order number and the wallet you sent from.':'<b>Please do not send any payment for this order.</b> If you already sent crypto, contact us (below) with your order number and we will refund it in full.'):(o.status==='cancelled'?'You cancelled this order.':(o.received?'We received '+esc(o.received)+' '+esc(o.coin||'ETH')+' but not the full amount before the time limit, so this order was not confirmed. <b>Your money is not lost:</b> contact us (below) with your order number and we will complete the order or refund it.':'No payment arrived within the time limit, so this order was cancelled.')))+' '+(o.soldOut?'':' Please start a new order if you still want one.')+'</p><p><b>Sent crypto already, or having a problem with your payment?</b> Contact:</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><a class="bt" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://x.com/RealNFTPrints" target="_blank" rel="noopener">X</a><a class="bt ghost" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://t.me/mehoyminoy" target="_blank" rel="noopener">Telegram</a></div><p>Or email honestbusiness@fastmail.com. Give us order number <b>'+esc(o.id.toUpperCase())+'</b>.</p><a class="bt red" style="display:inline-block;text-decoration:none;line-height:44px" href="shop.html">Start over</a>'; }
+      if(o.status==='expired'||o.status==='cancelled'){ st.className='status'; st.textContent=o.soldOut?'Sold out':'Order cancelled'; $('doneBox').innerHTML='<p>'+(o.soldOut?'<b>Sorry, all 10 sets were taken before this order was fully paid.</b> A set is only filled when an order is fully paid, and the 10 sets went to the orders paid first. '+(o.received?'We received '+esc(o.received)+' '+esc(o.coin||'ETH')+' for this order and <b>will refund it in full</b> in the same coin. Contact us (below) with your order number and the wallet you sent from.':'<b>Please do not send any payment for this order.</b> If you already sent crypto, contact us (below) with your order number and we will refund it in full.'):(o.status==='cancelled'?'You cancelled this order.':(o.received?'We received '+esc(o.received)+' '+esc(o.coin||'ETH')+' but not the full amount before the time limit, so this order was not confirmed. <b>Your money is not lost:</b> contact us (below) with your order number and we will complete the order or refund it.':'No payment arrived within the time limit, so this order was cancelled.')))+' '+(o.soldOut?'':' Please start a new order if you still want one.')+'</p><p><b>Sent crypto already, or having a problem with your payment?</b> Contact:</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><a class="bt" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://x.com/RealNFTPrints" target="_blank" rel="noopener">X</a><a class="bt ghost" style="flex:1;text-align:center;text-decoration:none;line-height:44px;min-height:46px;font-size:16px" href="https://t.me/mehoyminoy" target="_blank" rel="noopener">Telegram</a></div><p>Or email honestbusiness@fastmail.com. Give us order number <b>'+esc(o.id.toUpperCase())+'</b>.</p><a class="bt red" style="display:inline-block;text-decoration:none;line-height:44px" href="shop.html?new=1">Start over</a>'; }
       else { clearInterval(poll); st.className='status ok'; st.textContent=o.status==='shipped'?'Shipped!':'Order confirmed!';
-        $('doneBox').innerHTML='<p><b>'+(o.status==='shipped'?'Order confirmed, and shipped!':'Order confirmed!')+'</b>'+(o.seqFrom&&o.seqFrom<=(o.stockTotal||10)?' You are <b>'+(o.seqTo>o.seqFrom?o.seqFrom+'&ndash;'+Math.min(o.seqTo,o.stockTotal||10):o.seqFrom)+'/'+(o.stockTotal||10)+'</b>.':'')+(o.status==='shipped'?'':' Shipping is planned for <b>December&ndash;January</b>.')+' You will get your tracking number by email when it ships. Contact <a href="https://x.com/RealNFTPrints" target="_blank" rel="noopener">https://x.com/RealNFTPrints</a> or <a href="mailto:honestbusiness@fastmail.com">honestbusiness@fastmail.com</a> for issues with your order.</p><div class="note" style="margin:10px 0"><b>Your order</b><br>'+o.items.map(function(i){ return i.qty+' &times; '+esc(i.name); }).join('<br>')+'<br><br><b>Ship to:</b><br>'+esc(o.shipFull||o.shipTo).replace(/\n/g,'<br>')+'<br><br><b>Total paid:</b> '+usd(o.totalCents)+' ('+esc(o.amount||o.eth)+' '+esc(String(o.coin||'ETH').toUpperCase())+')<br><b>Order number:</b> '+esc(o.id.toUpperCase())+' <button type="button" class="bt ghost" id="cpOrderNo" style="min-height:34px;font-size:14px;padding:0 10px;margin-left:6px">Copy</button><br>'+addrBox(o)+'</div>'+emailBox(o)+'<p class="hint">Preorder: sets will be shipped ASAP when the preorder of all 10 Chess Box\'s are sold out, or you get a full refund within 30 days of the first confirmed payment.</p>'+(o.txHash?'<p><a href="'+(String(o.coin).toUpperCase()==='SOL'?'https://solscan.io/tx/':'https://etherscan.io/tx/')+encodeURIComponent(o.txHash)+'" target="_blank" rel="noopener">View your transaction</a></p>':'')+(o.tracking?'<p><b>USPS tracking number:</b> <span class="addr" style="display:inline-block;padding:4px 8px">'+esc(o.tracking)+'</span></p>':'<p>You will get a tracking number once it ships. Come back to this page to see it.</p>');
+        $('doneBox').innerHTML='<p><b>'+(o.status==='shipped'?'Order confirmed, and shipped!':'Order confirmed!')+'</b>'+(o.seqFrom&&o.seqFrom<=(o.stockTotal||10)?' You are <b>'+(o.seqTo>o.seqFrom?o.seqFrom+'&ndash;'+Math.min(o.seqTo,o.stockTotal||10):o.seqFrom)+'/'+(o.stockTotal||10)+'</b>.':'')+(o.status==='shipped'?'':' Shipping is planned for <b>December&ndash;January</b>.')+' You will get your tracking number by email when it ships. Contact <a href="https://x.com/RealNFTPrints" target="_blank" rel="noopener">https://x.com/RealNFTPrints</a> or <a href="mailto:honestbusiness@fastmail.com">honestbusiness@fastmail.com</a> for issues with your order.</p><div class="note" style="margin:10px 0"><b>Your order</b><br>'+o.items.map(function(i){ return i.qty+' &times; '+esc(i.name); }).join('<br>')+'<br><br><b>Ship to:</b><br>'+esc(o.shipFull||o.shipTo).replace(/\n/g,'<br>')+'<br><br><b>Total paid:</b> '+usd(o.totalCents)+' ('+esc(o.amount||o.eth)+' '+esc(String(o.coin||'ETH').toUpperCase())+')<br><b>Order number:</b> '+esc(o.id.toUpperCase())+' <button type="button" class="bt ghost" id="cpOrderNo" style="min-height:34px;font-size:14px;padding:0 10px;margin-left:6px">Copy</button><br>'+addrBox(o)+'</div>'+emailBox(o)+shareBox(o)+'<p class="hint">Preorder: sets will be shipped ASAP when the preorder of all 10 Chess Box\'s are sold out, or you get a full refund within 30 days of the first confirmed payment.</p>'+(o.txHash?'<p><a href="'+(String(o.coin).toUpperCase()==='SOL'?'https://solscan.io/tx/':'https://etherscan.io/tx/')+encodeURIComponent(o.txHash)+'" target="_blank" rel="noopener">View your transaction</a></p>':'')+(o.tracking?'<p><b>USPS tracking number:</b> <span class="addr" style="display:inline-block;padding:4px 8px">'+esc(o.tracking)+'</span></p>':'<p>You will get a tracking number once it ships. Come back to this page to see it.</p>');
         var hh=document.querySelector('#viewPay h2'); if(hh) hh.textContent='Your order';
         var cb=$('cpOrderNo'); if(cb) cb.onclick=function(){ copy(o.id.toUpperCase(),this); };
-        wireEmail(o); wireAddr(o,apply);
+        wireEmail(o); wireAddr(o,apply); wireShare();
         }
     }
   }
@@ -641,6 +689,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
       renderColors(); drawFallback();
       if(COMING_SOON){ $('soon').classList.remove('hide'); $('addBtn').disabled=true; $('addBtn').textContent='Coming soon'; $('qMinus').disabled=true; $('qPlus').disabled=true; $('phNote').textContent='Coming soon'; ls('spc_cart',null); return; }
       if(!c.open){ $('closed').classList.remove('hide'); $('addBtn').disabled=true; }
+      if(/[?&]new=1/.test(location.search)){ ls('spc_order',null); try{ history.replaceState(null,'',location.pathname); }catch(e){} }   // "Start over" after an expired or sold-out order: forget that order so the shop opens
       var m=location.search.match(/[?&]order=([a-z0-9]+)&t=([a-f0-9]+)/), saved=m?{id:m[1],token:m[2]}:ls('spc_order');
       if(saved&&saved.id){ call({op:'status',id:saved.id,token:saved.token}).then(function(j){ showOrder(saved.id,saved.token,j.order); }).catch(function(){ ls('spc_order',null); start(); }); }
       else start();
