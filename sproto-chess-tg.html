@@ -610,7 +610,6 @@
     </nav>
   </header>
   <h1>Sproto <span>Chess</span></h1>
-  <a class="shopad" id="shopAd" href="shop.html" target="_blank" rel="noopener"><span class="sa-ic">&#127922;</span><span class="sa-t">Physical Sproto Chess</span></a>
   <div id="shopHelp" style="text-align:center;font-size:12px;margin:4px 0 6px;opacity:.85">Order help: <a href="mailto:honestbusiness@fastmail.com" style="color:inherit;text-decoration:underline">honestbusiness@fastmail.com</a></div>
 
 
@@ -2954,10 +2953,6 @@ function bxPick(level,fen,msLeft){
   if(!IN_TG&&SC.BOT_ID){ var pre=document.createElement('script'); pre.async=true; pre.src='https://telegram.org/js/telegram-widget.js?22'; document.head.appendChild(pre); }   // loads Telegram's login helper so the Connect button can open its popup
   $('pname').addEventListener('input',function(){ try{ renderProfile(); }catch(e){} });
 
-  $('shopAd').addEventListener('click',function(e){
-    var url=new URL('shop.html',location.href).href;
-    try{ if(TG&&TG.openLink){ e.preventDefault(); TG.openLink(url); } }catch(x){}   // inside Telegram the shop opens in the phone's browser
-  });
   $('webBtn').addEventListener('click',function(){
     var url=location.origin+location.pathname+'?welcome=1';   // opens the website; they see the welcome screen and choose how to continue
     try{ if(TG&&TG.openLink){ TG.openLink(url); return; } }catch(e){}
