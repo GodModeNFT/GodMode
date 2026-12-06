@@ -131,6 +131,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
 <p style="text-align:center;margin:0 0 12px;font-weight:700"><a href="shop-policies.html#shipping" style="color:#fff">Shipping</a> &middot; <a href="shop-policies.html#returns" style="color:#fff">Returns</a> &middot; <a href="shop-policies.html#terms" style="color:#fff">Terms</a> &middot; <a href="shop-policies.html#privacy" style="color:#fff">Privacy</a></p>
 <div class="stockbox" id="stockBox"><div class="stk-n" id="stkN">&nbsp;</div><div class="stk-bar"><i id="stkBar"></i></div><div class="stk-t" id="stkT">Limited run of 10 sets</div></div>
 <div class="note" id="preorderNote" style="margin:0 0 16px"><b>PREORDER.</b> Shipping is planned for <b>December&ndash;January</b>: sets will be shipped ASAP when the preorder of all 10 Chess Box's are sold out. If all 10 are not sold within 30 days of the first confirmed payment, <b>every buyer gets a full refund</b> (set, shipping and tax) in the coin they paid with. <a href="shop-policies.html#preorder" target="_blank" rel="noopener">Details</a></div>
+<div class="discl" id="chokeWarn" style="margin:0 0 16px;background:#fff4cc;border-left-color:#B01E2D"><b>WARNING: CHOKING HAZARD.</b> Small parts. Not intended for children under 14. For adults 18 and older.</div>
 <div id="closed" class="err hide">Checkout is not open yet. Please check back soon.</div>
 
 <div id="viewShop">
@@ -346,7 +347,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     $('stockBox').classList.toggle('out',out);
     $('stkT').textContent=out?'All '+st.total+' sets have been sold. Thank you!':(full?'The last sets are reserved by buyers who are paying right now. If one of them does not pay in time, it opens up again, so check back in a few minutes.':(st.left+' of '+st.total+' still available'+(st.held?' ('+st.held+' reserved while buyers pay)':'')+'. Sold count goes up when payment is received.'));
     var dis=out||full||(CFG&&!CFG.open)||COMING_SOON; $('addBtn').disabled=dis; $('qPlus').disabled=dis; $('qMinus').disabled=dis;
-    $('addBtn').textContent=out?'Sold out':(full?'Reserved, check back soon':'Add to cart');
+    $('addBtn').textContent=(CFG&&!CFG.open&&!out)?'Opens 12/8/2026 9:00 PM CST':(out?'Sold out':(full?'Reserved, check back soon':'Add to cart'));
     if(qty>Math.max(1,LIM())){ qty=Math.max(1,LIM()); $('qN').textContent=qty; updPrice(); }
     if((out||full)&&cart&&cart.length){ cart=[]; try{ ls('spc_cart',null); }catch(e){} try{ renderCart(); requote(); }catch(e){} }   // nothing left to buy: no cart and no checkout form
   }
@@ -389,6 +390,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     row.classList.remove('hide');
     if(r){ $('taxLbl').textContent=r.name+' *'; $('taxHint').textContent=r.hint+' Customs in your country requires it. It is used only for the customs form.'; }
     else { $('taxLbl').textContent='Tax ID / customs ID (optional)'; $('taxHint').textContent='Only if your country asks for one on imports. If you are not sure, leave it empty.'; }
+  }
+  var TERMS_VERSION='2026-12-05';   // change this date whenever the terms or the checkbox wording change, and save a dated copy of shop-policies.html in the terms-archive folder
+  function termsTexts(){   // the exact wording this buyer was shown, saved with the order as proof of what they accepted
+    var out=[], t=function(el){ return el?String(el.textContent||'').replace(/\s+/g,' ').trim():''; };
+    var ack=$('ackSafety'), box=ack&&ack.closest('label')?ack.closest('label').previousElementSibling:null;
+    [t($('agree')&&$('agree').parentNode), t(box), t(ack&&ack.parentNode), (!$('dutiesRow').classList.contains('hide'))?t($('agreeDuties')&&$('agreeDuties').parentNode):''].forEach(function(x){ if(x) out.push(x); });
+    return out;
   }
   function taxProblem(){ var r=taxRule(); if(!r||$('country').value==='US') return ''; var v=taxNorm($('taxId').value); if(!new RegExp(r.re).test(v)) return 'your '+r.name.split(' (')[0]; if(r.short&&!/[A-Za-z]{4}\s?\d{4}/.test($('line2').value)) return 'your short address code (4 letters + 4 numbers) in the apartment / building line'; return ''; }
   function applyCountry(){
@@ -521,7 +529,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   // ---- place order ----
   $('orderBtn').onclick=function(){
     $('coErr').classList.add('hide'); var b=$('orderBtn'); b.disabled=true; b.setAttribute('data-busy','1'); b.textContent='Creating your payment address…';
-    call({op:'order',email:$('email').value,items:cart,address:addr(),taxId:$('taxId').value,pay:PAY,agree:$('agree').checked,ackSafety:$('ackSafety').checked,agreeDuties:$('agreeDuties').checked}).then(function(j){
+    call({op:'order',email:$('email').value,items:cart,address:addr(),taxId:$('taxId').value,pay:PAY,termsVersion:TERMS_VERSION,termsText:termsTexts(),agree:$('agree').checked,ackSafety:$('ackSafety').checked,agreeDuties:$('agreeDuties').checked}).then(function(j){
       ls('spc_order',{id:j.id,token:j.token}); ls('spc_cart',null); cart=[]; showOrder(j.id,j.token,j.order);
     }).catch(function(e){ alertBox(e.message); }).then(function(){ b.removeAttribute('data-busy'); setPayUi(); syncBtn(); });
   };
@@ -701,7 +709,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
       $('country').innerHTML=c.countries.map(function(x){CNAME[x[0]]=x[1]; return '<option value="'+x[0]+'">'+esc(x[1])+'</option>';}).join(''); $('country').value='US'; applyCountry();
       renderColors(); drawFallback();
       if(COMING_SOON){ $('soon').classList.remove('hide'); $('addBtn').disabled=true; $('addBtn').textContent='Coming soon'; $('qMinus').disabled=true; $('qPlus').disabled=true; $('phNote').textContent='Coming soon'; ls('spc_cart',null); return; }
-      if(!c.open){ $('closed').classList.remove('hide'); $('addBtn').disabled=true; }
+      if(!c.open){ $('closed').classList.remove('hide'); $('addBtn').disabled=true;
+        if(c.openAt&&c.now&&c.openAt>c.now){ $('closed').textContent='Coming soon. The sale opens 12/8/2026 at 9:00 PM CST / 10:00 PM EST. Only 10 sets, first come, first serve.'; $('addBtn').textContent='Opens 12/8/2026 9:00 PM CST'; var skew=Date.now()-c.now; setInterval(function(){ if(Date.now()-skew>=c.openAt+1500) location.reload(); },1000); } }
       if(/[?&]new=1/.test(location.search)){ ls('spc_order',null); try{ history.replaceState(null,'',location.pathname); }catch(e){} }   // "Start over" after an expired or sold-out order: forget that order so the shop opens
       var m=location.search.match(/[?&]order=([a-z0-9]+)&t=([a-f0-9]+)/), saved=m?{id:m[1],token:m[2]}:ls('spc_order');
       if(saved&&saved.id){ call({op:'status',id:saved.id,token:saved.token}).then(function(j){ showOrder(saved.id,saved.token,j.order); }).catch(function(){ ls('spc_order',null); start(); }); }
