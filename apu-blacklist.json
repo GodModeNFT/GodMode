@@ -1,0 +1,43 @@
+{
+  "traits": {
+    "Eyes": [
+      "Yellow Glasses",
+      "Heart Glasses",
+      "Scientist Glasses",
+      "Active VR Vision"
+    ],
+    "Hat": [
+      "Mini Roman Era",
+      "Mini Era of Destruction",
+      "Mini Reef",
+      "Mini Ancient Egypt",
+      "Mini Stone Age",
+      "Mini WW1"
+    ],
+    "Back": [
+      "Flywings"
+    ],
+    "Hand": [
+      "Fish Bag 1 Jelly Fish",
+      "Fish Bag 2 Fish",
+      "Fish Bag 3 Octopus",
+      "Fish Bag 4 Puffer Fish",
+      "Balloon",
+      "Golden Balloon"
+    ],
+    "Special 1/1s": [
+      "Apu Orange Juice",
+      "Underwater Apu",
+      "A Look Inside Apu",
+      "Apu Grape Juice",
+      "The Golden Knight",
+      "The Ghost",
+      "The Ghost Rider",
+      "Apu Strawberry Juice",
+      "Space Apu",
+      "Apu Kiwi Juice",
+      "The Golden Nerd"
+    ]
+  },
+  "ids": []
+}
