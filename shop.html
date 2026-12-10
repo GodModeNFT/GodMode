@@ -82,6 +82,15 @@ input,select{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 
 .soon{background:var(--yellow);border:3px solid var(--lead);border-radius:14px;box-shadow:5px 5px 0 var(--lead);padding:14px 16px;margin:0 0 18px;text-align:center;display:flex;flex-direction:column;gap:4px}
 .soon b{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;font-size:clamp(26px,7vw,40px);letter-spacing:.04em}
 .soon span{font-weight:700;font-size:17px}
+.cdbox{background:var(--yellow);border:3px solid var(--lead);border-radius:14px;box-shadow:5px 5px 0 var(--lead);padding:12px 16px;margin:0 0 16px;text-align:center}
+.cdbox .cd-t{font-weight:800;letter-spacing:.06em;font-size:14px;text-transform:uppercase}
+.cdbox .cd-tiles{display:flex;justify-content:center;gap:8px;margin:8px 0 6px}
+.cdbox .cd-tile{background:var(--lead);color:var(--yellow);border-radius:10px;min-width:62px;padding:6px 8px}
+.cdbox .cd-tile b{display:block;font-family:'Alfa Slab One',Georgia,serif;font-weight:400;font-size:clamp(24px,7vw,34px);line-height:1.1}
+.cdbox .cd-tile small{font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.cdbox .cd-n{font-weight:700;font-size:14px}
+.cdbox.over{background:#fff;border-color:#8b0d19}
+.cdbox.over .cd-t{color:#8b0d19;font-size:18px}
 .stockbox{background:var(--yellow);border:3px solid var(--lead);border-radius:14px;box-shadow:5px 5px 0 var(--lead);padding:12px 16px;margin:0 0 16px;text-align:center}
 .stk-n{font-family:'Alfa Slab One',Georgia,serif;font-size:clamp(30px,9vw,46px);line-height:1.1;letter-spacing:.03em}
 .stk-bar{height:14px;border:3px solid var(--lead);border-radius:9px;background:#fff;margin:8px auto;max-width:360px;overflow:hidden}
@@ -133,6 +142,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
 <div class="soon hide" id="soon"><b>COMING SOON</b><span>Physical Sproto Chess is almost here. Check back soon!</span></div>
 <p style="text-align:center;margin:0 0 12px;font-weight:700"><a href="shop-policies.html#shipping" style="color:#fff">Shipping</a> &middot; <a href="shop-policies.html#returns" style="color:#fff">Returns</a> &middot; <a href="shop-policies.html#terms" style="color:#fff">Terms</a> &middot; <a href="shop-policies.html#privacy" style="color:#fff">Privacy</a></p>
 <div class="stockbox" id="stockBox"><div class="stk-n" id="stkN">&nbsp;</div><div class="stk-bar"><i id="stkBar"></i></div><div class="stk-t" id="stkT">Limited run of 10 sets</div></div>
+<div class="cdbox" id="cdBox" aria-live="off"><div class="cd-t" id="cdT">Preorder ends in</div><div class="cd-tiles" id="cdTiles"><div class="cd-tile"><b id="cdD">--</b><small>days</small></div><div class="cd-tile"><b id="cdH">--</b><small>hours</small></div><div class="cd-tile"><b id="cdM">--</b><small>min</small></div><div class="cd-tile"><b id="cdS">--</b><small>sec</small></div></div><div class="cd-n" id="cdN">Ends Jan 6, 2027 at 8:21 AM CST. After that the sale is closed.</div></div>
 <div class="note" id="preorderNote" style="margin:0 0 16px"><b>PREORDER.</b> Shipping is planned for <b>December&ndash;January</b>: sets will be shipped ASAP when the preorder of all 10 Chess Box's are sold out. If all 10 are not sold within 30 days of the first confirmed payment, <b>every buyer gets a full refund</b> (set, shipping and tax) in the coin they paid with. <a href="shop-policies.html#preorder" target="_blank" rel="noopener">Details</a></div>
 <div class="discl" id="chokeWarn" style="margin:0 0 16px;background:#fff4cc;border-left-color:#B01E2D"><b>WARNING: CHOKING HAZARD.</b> Small parts. Not intended for children under 14. For adults 18 and older.</div>
 <div id="closed" class="err hide">Checkout is not open yet. Please check back soon.</div>
@@ -292,6 +302,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   var API='https://sproto-chess-server.sprotochess.workers.dev/shop';
   // Set to false when you are ready to take orders (the page then lets people add to cart and check out).
   var COMING_SOON=false;
+  // The preorder ends here: 27 days after it was set (Jan 6, 2027, 8:21 AM CST = 14:21 UTC). After this, the Add to cart and Place order buttons stop working. SKEW keeps it on the server's clock.
+  var PRE_END=Date.UTC(2027,0,6,14,21,0), SKEW=0;
+  function preClosed(){ return Date.now()-SKEW>=PRE_END; }
+  var cdDone=false;
+  function cdTick(){
+    var box=document.getElementById('cdBox'); if(!box) return;
+    var left=PRE_END-(Date.now()-SKEW);
+    if(left<=0){
+      if(cdDone) return; cdDone=true;
+      box.classList.add('over'); document.getElementById('cdTiles').style.display='none';
+      document.getElementById('cdT').textContent='Preorder closed';
+      document.getElementById('cdN').textContent='The preorder has ended, so new orders are closed. Orders already placed are not affected.';
+      ['addBtn','qPlus','qMinus','orderBtn'].forEach(function(i){ var e=document.getElementById(i); if(e) e.disabled=true; });
+      var ab=document.getElementById('addBtn'); if(ab) ab.textContent='Preorder closed';
+      try{ if(CFG&&CFG.stock) renderStock(CFG.stock); }catch(e){}
+      return;
+    }
+    var t=Math.floor(left/1000), d=Math.floor(t/86400), h=Math.floor(t%86400/3600), m=Math.floor(t%3600/60), sec=t%60, p=function(n){ return n<10?'0'+n:''+n; };
+    document.getElementById('cdD').textContent=d; document.getElementById('cdH').textContent=p(h); document.getElementById('cdM').textContent=p(m); document.getElementById('cdS').textContent=p(sec);
+  }
+  cdTick(); setInterval(cdTick,1000);
   // Optional product photos: put shop-rb.jpg, shop-bw.jpg, shop-go.jpg next to this page (or just shop.jpg for one photo for all three).
   var $=function(i){return document.getElementById(i)};
   var CFG=null, color='rb', qty=1, cart=[], quote=null, qTimer=null, qSeq=0, sugTimer=null, sugSeq=0, CNAME={}, order=null, poll=null, tick=null;
@@ -350,8 +381,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
     $('stkBar').style.width=(st.total?Math.round(st.sold/st.total*100):0)+'%';
     $('stockBox').classList.toggle('out',out);
     $('stkT').textContent=out?'All '+st.total+' sets have been sold. Thank you!':(full?'The last sets are reserved by buyers who are paying right now. If one of them does not pay in time, it opens up again, so check back in a few minutes.':(st.left+' of '+st.total+' still available'+(st.held?' ('+st.held+' reserved while buyers pay)':'')+'. Sold count goes up when payment is received.'));
-    var dis=out||full||(CFG&&!CFG.open)||COMING_SOON; $('addBtn').disabled=dis; $('qPlus').disabled=dis; $('qMinus').disabled=dis;
-    $('addBtn').textContent=(CFG&&!CFG.open&&!out)?'Opens 12/8/2026 9:00 PM CST':(out?'Sold out':(full?'Reserved, check back soon':'Add to cart'));
+    var dis=out||full||(CFG&&!CFG.open)||COMING_SOON||preClosed(); $('addBtn').disabled=dis; $('qPlus').disabled=dis; $('qMinus').disabled=dis;
+    $('addBtn').textContent=preClosed()?'Preorder closed':(CFG&&!CFG.open&&!out)?'Opens 12/8/2026 9:00 PM CST':(out?'Sold out':(full?'Reserved, check back soon':'Add to cart'));
     if(qty>Math.max(1,LIM())){ qty=Math.max(1,LIM()); $('qN').textContent=qty; updPrice(); }
     if((out||full)&&cart&&cart.length){ cart=[]; try{ ls('spc_cart',null); }catch(e){} try{ renderCart(); requote(); }catch(e){} }   // nothing left to buy: no cart and no checkout form
   }
@@ -467,7 +498,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   function syncBtn(){
     var intl=!!(quote&&quote.international)||$('country').value!=='US';
     $('dutiesRow').classList.toggle('hide',!intl);
-    var m=missingList(intl); $('orderBtn').disabled=m.length>0;
+    var m=missingList(intl); $('orderBtn').disabled=m.length>0||preClosed();
     $('missHint').textContent=m.length?'To place your order, still needed: '+m.join(', ')+'.':'';
   }
   function missingList(intl){
@@ -532,6 +563,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
 
   // ---- place order ----
   $('orderBtn').onclick=function(){
+    if(preClosed()){ $('coErr').textContent='The preorder has ended, so new orders are closed.'; $('coErr').classList.remove('hide'); $('orderBtn').disabled=true; return; }
     $('coErr').classList.add('hide'); var b=$('orderBtn'); b.disabled=true; b.setAttribute('data-busy','1'); b.textContent='Creating your payment address…';
     call({op:'order',email:$('email').value,items:cart,address:addr(),taxId:$('taxId').value,pay:PAY,termsVersion:TERMS_VERSION,termsText:termsTexts(),agree:$('agree').checked,ackSafety:$('ackSafety').checked,agreeDuties:$('agreeDuties').checked}).then(function(j){
       ls('spc_order',{id:j.id,token:j.token}); ls('spc_cart',null); cart=[]; showOrder(j.id,j.token,j.order);
@@ -705,7 +737,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,input,select,l
   function init(){
     var inGame=/[?&]from=game/.test(location.search);
     call({op:'config'}).then(function(c){
-      CFG=c; applyTax(); var pm=c.pay||{eth:true,sol:false}; PAY=pm.eth?'eth':'sol';
+      CFG=c; if(c&&c.now)SKEW=Date.now()-c.now; applyTax(); var pm=c.pay||{eth:true,sol:false}; PAY=pm.eth?'eth':'sol';
       $('payPickWrap').classList.toggle('hide',!(pm.eth&&pm.sol)); $('payPick').querySelector('input[value="'+PAY+'"]').checked=true; setPayUi();
       Array.prototype.forEach.call(document.querySelectorAll('input[name=paymethod]'),function(r){ r.addEventListener('change',function(){ if(r.checked){ PAY=r.value; setPayUi(); } }); });
       updPrice(); renderStock(c.stock); setInterval(pollStock,20000);
