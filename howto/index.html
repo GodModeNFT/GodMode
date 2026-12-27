@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1020">
+<title>How It Works — GodMode</title>
+<meta name="description" content="How godmodenft.com, RetainVerse and FlexBot work, explained in plain English.">
+<link rel="icon" type="image/png" sizes="32x32" href="/shop-img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1020;--panel:#141B33;--cream:#FFF8DC;--soft:#D3DAF3;--yellow:#FFD23F;--red:#E63946;--blue:#2F6BFF;--green:#5FD35F;--lead:#101828}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--soft);font:500 18px/1.6 'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stripe{height:10px;background:linear-gradient(90deg,var(--red) 0 25%,var(--yellow) 25% 50%,var(--blue) 50% 75%,var(--green) 75%)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 80px max(20px,env(safe-area-inset-left))}
+nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding:24px 0 0}
+nav a{font:700 15px/1.3 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--lead);background:var(--cream);border:3px solid var(--lead);border-radius:999px;padding:10px 16px;box-shadow:3px 3px 0 var(--yellow)}
+nav a:hover{box-shadow:5px 5px 0 var(--red)}
+a:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+h1,h2{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;color:var(--cream);text-wrap:balance}
+h1{font-size:clamp(40px,8vw,72px);line-height:1;margin:44px 0 18px;text-shadow:4px 4px 0 var(--blue)}
+h2{font-size:clamp(26px,4.6vw,38px);line-height:1.15;margin:68px 0 12px}
+h3{font:700 22px/1.3 'Barlow',sans-serif;color:var(--yellow);margin:0 0 8px}
+p{margin:0 0 14px;max-width:68ch}
+b{color:var(--cream)}
+.lede{font-size:21px;line-height:1.5}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:18px 0}
+th,td{text-align:left;vertical-align:top;padding:13px 14px;border-bottom:1px solid #35406A;line-height:1.45}
+thead th{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--yellow)}
+tbody th{color:var(--cream);font-weight:700}
+.path{background:var(--panel);border-radius:16px;padding:22px;margin:16px 0}
+.path ol{list-style:none;display:flex;margin:14px 0;padding:0;gap:34px}
+.path li{position:relative;flex:1;background:var(--cream);color:var(--lead);border-radius:10px;padding:12px;line-height:1.35;font-size:16px}
+.path li b{display:block;color:var(--lead);font-size:18px}
+.path li+li::before{content:"→";position:absolute;left:-34px;width:34px;text-align:center;top:50%;transform:translateY(-50%);color:var(--yellow);font-size:24px;font-weight:700}
+.path p{margin:0}
+.steps{padding-left:26px;margin:0 0 34px;max-width:68ch}
+.steps li{margin:0 0 9px;padding-left:4px}
+.steps li::marker{color:var(--yellow);font-weight:700}
+.safe{background:var(--yellow);color:var(--lead);border-radius:16px;padding:24px 26px;margin-top:18px}
+.safe b{color:var(--lead)}
+.safe ul{margin:0;padding-left:22px}
+.safe li{margin:0 0 10px;max-width:68ch}
+.safe li:last-child{margin:0}
+@media(max-width:700px){
+ body{font-size:17px}
+ nav{justify-content:flex-start}
+ .path{padding:18px}
+ .path ol{flex-direction:column}
+ .path li+li::before{content:"↓";left:0;width:100%;top:-17px}
+ table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ table.stack,table.stack tbody,table.stack tr,table.stack th,table.stack td{display:block}
+ table.stack tr{border-bottom:1px solid #35406A;padding:12px 0}
+ table.stack th,table.stack td{border:0;padding:2px 0}
+}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="wrap">
+<nav aria-label="Main">
+<a href="/3dprints.html">3D Prints</a>
+<a href="/shop.html">Chess Shop</a>
+<a href="/sproto-chess-tg.html">Play Chess</a>
+</nav>
+<main>
+<h1>How it all works</h1>
+<p class="lede">A plain-English look behind GodMode, RetainVerse and FlexBot. You don't need to know any code.</p>
+
+<h2>Think of a restaurant</h2>
+<p>A website isn't one thing. It's a few computers passing notes to each other, each with its own job.</p>
+<table class="stack">
+<thead><tr><th scope="col">In a restaurant</th><th scope="col">On a website</th><th scope="col">Its job</th></tr></thead>
+<tbody>
+<tr><th scope="row">Your table</th><td><b>Browser</b></td><td>Shows the page on your phone or computer</td></tr>
+<tr><th scope="row">The street address</th><td><b>Domain name</b></td><td>Leads you to the right computer</td></tr>
+<tr><th scope="row">The menu</th><td><b>Front end</b></td><td>Everything you see and tap</td></tr>
+<tr><th scope="row">The kitchen</th><td><b>Server</b></td><td>Does the work and makes the decisions, out of sight</td></tr>
+<tr><th scope="row">The order book</th><td><b>Database</b></td><td>Remembers games, players and orders</td></tr>
+</tbody></table>
+<p>The page only <b>asks</b>. The server <b>decides</b>. Anyone can change a page on their own screen, so things like prices and chess moves are checked by the server.</p>
+
+<h2>The path behind each project</h2>
+<section class="path"><h3>GodMode chess and shops</h3>
+<ol><li><b>You</b>open the page</li><li><b>GitHub</b>hands over the page</li><li><b>Cloudflare</b>runs the server code</li><li><b>Firebase</b>saves games and orders</li></ol>
+<p>The chess page also shows live games from Lichess, a free chess site.</p></section>
+<section class="path"><h3>RetainVerse</h3>
+<ol><li><b>You</b>join on the web or in Telegram</li><li><b>Game server</b>runs the 3D world for everyone</li><li><b>Game database</b>saves your coins and items</li></ol>
+<p>Your device draws the 3D world. The server keeps every player in step.</p></section>
+<section class="path"><h3>FlexBot</h3>
+<ol><li><b>You</b>type in Telegram</li><li><b>Telegram</b>passes the message on</li><li><b>FlexBot</b>finds your NFTs and posts a picture</li></ol>
+<p>RetainVerse can read the wallets you verified with FlexBot, so you only prove them once.</p></section>
+
+<h2>What happens, step by step</h2>
+<h3>When you buy a chess set</h3>
+<ol class="steps">
+<li>The shop page asks the server for the price and how many are left.</li>
+<li>You enter your details, and the server adds shipping and any tax.</li>
+<li>It gives you an exact crypto amount to send.</li>
+<li>Blockchains are public, so the server watches for that exact amount to arrive.</li>
+<li>When it does, the order is marked as paid.</li>
+</ol>
+<p style="margin-bottom:34px"><b>Send the exact amount shown.</b> That is how the server knows the payment is yours.</p>
+<h3>When you play RetainVerse</h3>
+<ol class="steps">
+<li>In Telegram, a signed note from Telegram tells the game who you are, so you don't need a password.</li>
+<li>Your device downloads the world and draws it.</li>
+<li>A connection stays open, like a phone call, so movement and chat travel both ways.</li>
+<li>When you buy an item, the server checks your coins first, then saves the change.</li>
+</ol>
+<h3>When you use /flex</h3>
+<ol class="steps">
+<li>FlexBot gives you a code to put in your OpenSea bio. Only the owner can edit that bio, so the code proves the wallet is yours.</li>
+<li>It saves your public wallet address.</li>
+<li>When you type <b>/flex</b>, it looks up your NFTs and posts a picture.</li>
+</ol>
+
+<h2>Stay safe</h2>
+<div class="safe"><ul>
+<li><b>Never share your seed phrase or private key.</b> Nothing here needs it. Anyone who asks for it is trying to rob you.</li>
+<li><b>Check the address before you pay.</b> The shop is at https://godmodenft.com, spelled exactly like that.</li>
+<li><b>Check the wallet address and amount</b> in your wallet app before you press send. Crypto payments can't be undone.</li>
+</ul></div>
+</main>
+</div>
+</body>
+</html>
