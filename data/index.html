@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1020">
+<title>Price History — GodMode</title>
+<meta name="description" content="Price history charts for Ethereum, CryptoPunks and CyberKongz.">
+<link rel="icon" type="image/png" sizes="32x32" href="/shop-img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B1020;--panel:#141B33;--cream:#FFF8DC;--soft:#C9D1F0;--yellow:#FFD23F;--red:#E63946;--blue:#2F6BFF;--green:#5FD35F;--lead:#101828;--grid:#2A345A}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--soft);font:500 17px/1.55 'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stripe{height:10px;background:linear-gradient(90deg,var(--red) 0 25%,var(--yellow) 25% 50%,var(--blue) 50% 75%,var(--green) 75%)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) 70px max(18px,env(safe-area-inset-left))}
+nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding:24px 0 0}
+nav a{font:700 15px/1.3 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;color:var(--lead);background:var(--cream);border:3px solid var(--lead);border-radius:999px;padding:10px 16px;box-shadow:3px 3px 0 var(--yellow)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+h1,h2{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;color:var(--cream);text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,7.5vw,68px);line-height:1;margin:40px 0 14px;text-shadow:4px 4px 0 var(--blue)}
+h2{font-size:clamp(23px,4vw,30px);line-height:1.15}
+p{margin:0 0 12px;max-width:68ch}
+b{color:var(--cream)}
+a{color:var(--cream)}
+.panel{background:var(--panel);border-radius:16px;padding:22px;margin:24px 0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.big{font:700 32px/1.2 'Barlow',sans-serif;color:var(--cream);margin-top:6px}
+.sub{font-size:15px;min-height:1.55em}
+.btns{display:flex;gap:8px}
+.btns button{min-height:44px;padding:0 15px;font:700 16px 'Barlow',sans-serif;color:var(--cream);background:transparent;border:2px solid #4A588C;border-radius:10px;cursor:pointer}
+.btns button:hover{border-color:var(--yellow)}
+.btns button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--lead)}
+.plot{position:relative;height:300px;margin-top:14px;touch-action:pan-y}
+.plot svg{display:block;width:100%;height:100%;overflow:visible}
+.plot text{font:500 13px 'Barlow',sans-serif;fill:var(--soft)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--cream);color:var(--lead);border-radius:8px;padding:7px 11px;font-size:14px;line-height:1.4;white-space:nowrap;display:none}
+.tip b{color:var(--lead);font-size:17px;display:block}
+details{margin-top:12px;font-size:15px}
+summary{cursor:pointer;padding:8px 0}
+.tbl{max-height:280px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--grid)}
+th{color:var(--cream);position:sticky;top:0;background:var(--panel)}
+.err{color:var(--cream);font-weight:600}
+@media(max-width:600px){nav{justify-content:flex-start}.panel{padding:16px 14px}.plot{height:250px}.btns{width:100%}.btns button{flex:1;padding:0 6px}}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="wrap">
+<nav aria-label="Main"><a href="/3dprints.html">3D Prints</a><a href="/shop.html">Chess Shop</a><a href="/sproto-chess-tg.html">Play Chess</a></nav>
+<main>
+<h1>Price history</h1>
+<p>Ethereum, CryptoPunks and CyberKongz. Pick a time range, then touch or hover over a chart to see any date.</p>
+<div id="charts"><p>Loading charts…</p></div>
+<h2 style="margin:44px 0 12px">How to read these</h2>
+<p><b>NFT charts show the typical sale price.</b> That's the median: half the sales were higher and half were lower. One huge sale, or a fake one, can't bend the line much. It isn't the floor price, which is the cheapest one for sale right now. When few are listed, the floor can be higher than recent sales.</p>
+<p>Each point covers one day in the 1 month view, one week in the 2 year view and one month in the All view. Days without a sale have no point.</p>
+<p><b>Not every sale is counted.</b> CryptoPunks covers sales on the official CryptoPunks market where the blockchain recorded a price. CyberKongz covers single sales on the big marketplaces, such as OpenSea and Blur. Bundles, loans and private deals are left out.</p>
+<p id="asof"></p>
+<p>NFT sales are read from the Ethereum blockchain with Etherscan. Ethereum prices are from Coinbase, with the earliest ones from DefiLlama. Floor prices are from <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a>. For information only, not financial advice.</p>
+</main>
+</div>
+<script>
+const DAY=864e5,NS='http://www.w3.org/2000/svg',C=[
+ {id:'eth',name:'Ethereum',eth:1},
+ {id:'punks',name:'CryptoPunks',floor:'cryptopunks'},
+ {id:'genesis',name:'CyberKongz Genesis',floor:'cyberkongz'},
+ {id:'babies',name:'CyberKongz Babies',floor:'cyberkongz-babies'}];
+const R=[['1m','1 month'],['2y','2 years'],['all','All']];
+const $=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
+const S=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const fd=(t,o)=>new Date(t).toLocaleDateString('en-US',{timeZone:'UTC',...o});
+const full=t=>fd(t,{month:'short',day:'numeric',year:'numeric'});
+const usd=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:v<1000?2:0,maximumFractionDigits:v<1000?2:0});
+const ethv=v=>v.toLocaleString('en-US',{maximumFractionDigits:v>=100?0:v>=10?1:v>=1?2:3})+' ETH';
+let D,E;
+const ethOn=t=>{let a=0,b=E.length-1;while(a<b){const m=(a+b+1)>>1;E[m][0]<=t?a=m:b=m-1}return E[a][1]};
+function pts(c,r){
+ if(c.eth){const end=E[E.length-1][0],from=r=='1m'?end-30*DAY:r=='2y'?end-730*DAY:0;return E.filter(p=>p[0]>=from)}
+ const end=D.end*DAY,from=r=='1m'?end-29*DAY:r=='2y'?end-730*DAY:0;
+ return D[c.id][r=='1m'?'d':r=='2y'?'w':'m'].map(p=>[p[0]*DAY,p[1],p[2]]).filter(p=>p[0]>=from);
+}
+function when(c,r,t){
+ if(c.eth||r=='1m')return full(t);
+ if(r=='2y')return 'Week of '+full(t);
+ return fd(t,{month:'long',year:'numeric'});
+}
+function ticks(max){const raw=max/4,m=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].find(k=>k*m>=raw)*m,o=[];for(let v=0;v<max+s*.999;v+=s)o.push(+v.toPrecision(10));return o}
+function draw(c){
+ const P=pts(c,c.r),box=c.plot,W=box.clientWidth,H=box.clientHeight,L=54,B=26,T=8,Rr=12;
+ c.svg.replaceChildren();c.tip.style.display='none';c.P=P;c.i=-1;
+ if(!P.length){S('text',{x:W/2,y:H/2,'text-anchor':'middle'},c.svg).textContent='No sales in this period';fill(c);return}
+ c.svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const Y=ticks(Math.max(...P.map(p=>p[1]))),ym=Y[Y.length-1],x0=P[0][0],x1=Math.max(P[P.length-1][0],x0+DAY);
+ const x=t=>L+(t-x0)/(x1-x0)*(W-L-Rr),y=v=>T+(1-v/ym)*(H-T-B);
+ for(const v of Y){S('line',{x1:L,x2:W-Rr,y1:y(v),y2:y(v),stroke:'#2A345A'},c.svg);
+  S('text',{x:L-8,y:y(v)+4,'text-anchor':'end'},c.svg).textContent=c.eth?'$'+v.toLocaleString('en-US'):v.toLocaleString('en-US')}
+ const n=Math.max(2,Math.min(6,Math.floor((W-L)/105)));let prev='';
+ for(let k=0;k<n;k++){const t=x0+(x1-x0)*k/(n-1),s=c.r=='1m'?fd(t,{month:'short',day:'numeric'}):c.r=='2y'?fd(t,{month:'short',year:'numeric'}):fd(t,{year:'numeric'});
+  if(s!=prev)S('text',{x:x(t),y:H-5,'text-anchor':k==0?'start':k==n-1?'end':'middle'},c.svg).textContent=s;prev=s}
+ S('path',{d:P.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join(''),fill:'none',stroke:'#FFD23F','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},c.svg);
+ if(!c.eth&&P.length<=31)for(const p of P)S('circle',{cx:x(p[0]),cy:y(p[1]),r:4,fill:'#FFD23F',stroke:'#141B33','stroke-width':2},c.svg);
+ c.x=x;c.y=y;c.H=H-B;c.W=W;
+ c.cl=S('line',{y1:T,y2:H-B,stroke:'#FFF8DC','stroke-width':1,visibility:'hidden'},c.svg);
+ c.cd=S('circle',{r:6,fill:'#FFD23F',stroke:'#FFF8DC','stroke-width':2,visibility:'hidden'},c.svg);
+ c.svg.setAttribute('aria-label',`${c.name} price chart, ${R.find(r=>r[0]==c.r)[1]}. Use the left and right arrow keys to read values.`);
+ fill(c);
+}
+function show(c,i){
+ if(!c.P.length)return;c.i=i=Math.max(0,Math.min(c.P.length-1,i));const p=c.P[i],X=c.x(p[0]);
+ for(const[k,v]of[['x1',X],['x2',X],['visibility','visible']])c.cl.setAttribute(k,v);
+ for(const[k,v]of[['cx',X],['cy',c.y(p[1])],['visibility','visible']])c.cd.setAttribute(k,v);
+ c.tip.replaceChildren($('b',{textContent:c.eth?usd(p[1]):ethv(p[1])}));
+ if(!c.eth)c.tip.append('about '+usd(p[1]*ethOn(p[0]))+' then',$('br'));
+ c.tip.append(when(c,c.r,p[0]));if(!c.eth)c.tip.append($('br'),p[2]+(p[2]==1?' sale':' sales'));
+ c.tip.style.display='block';const w=c.tip.offsetWidth;let l=X+14;if(l+w>c.W)l=X-w-14;c.tip.style.left=Math.max(0,l)+'px';
+}
+function hide(c){c.tip.style.display='none';if(c.cl){c.cl.setAttribute('visibility','hidden');c.cd.setAttribute('visibility','hidden')}}
+function fill(c){
+ if(!c.det.open){c.tbl.replaceChildren();return}
+ const t=$('table'),h=$('tr');for(const s of c.eth?['Date','Price']:['Date','Typical sale','Sales'])h.append($('th',{textContent:s,scope:'col'}));t.append(h);
+ for(const p of [...c.P].reverse().slice(0,800)){const r=$('tr');r.append($('td',{textContent:when(c,c.r,p[0])}),$('td',{textContent:c.eth?usd(p[1]):ethv(p[1])}));if(!c.eth)r.append($('td',{textContent:p[2]}));t.append(r)}
+ c.tbl.replaceChildren(t);
+}
+function build(c){
+ c.r='all';c.big=$('div',{className:'big'});c.sub=$('div',{className:'sub'});c.plot=$('div',{className:'plot'});c.tip=$('div',{className:'tip'});
+ c.svg=S('svg',{role:'img',tabindex:0});c.plot.append(c.svg,c.tip);
+ const g=$('div',{className:'btns'});g.setAttribute('role','group');g.setAttribute('aria-label',c.name+' time range');
+ for(const[k,n]of R){const b=$('button',{type:'button',textContent:n,onclick(){c.r=k;for(const o of g.children)o.setAttribute('aria-pressed',o==b);draw(c)}});b.setAttribute('aria-pressed',k==c.r);g.append(b)}
+ c.tbl=$('div',{className:'tbl'});c.det=$('details',{ontoggle(){fill(c)}},$('summary',{textContent:'Show as a table'}),c.tbl);
+ const el=$('section',{className:'panel'},$('div',{className:'head'},$('div',{},$('h2',{textContent:c.name}),c.big,c.sub),g),c.plot,c.det);
+ const at=e=>{const m=e.clientX-c.plot.getBoundingClientRect().left;let b=0,d=1e9;c.P.forEach((p,i)=>{const q=Math.abs(c.x(p[0])-m);if(q<d){d=q;b=i}});show(c,b)};
+ c.plot.onpointermove=at;c.plot.onpointerdown=at;c.plot.onpointerleave=()=>hide(c);c.svg.onblur=()=>hide(c);
+ c.svg.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();show(c,c.i<0?c.P.length-1:c.i+s)}};
+ return el;
+}
+function heads(){
+ for(const c of C){
+  if(c.eth){const p=E[E.length-1];c.big.textContent=usd(p[1]);c.sub.textContent=c.live?'Price now':'Price on '+full(p[0])}
+  else{const l=D[c.id].last;c.big.textContent=l[0]?ethv(l[0]):'No recent sales';c.sub.textContent=`Typical sale, ${fd((D.end-29)*DAY,{month:'short',day:'numeric'})} to ${full(D.end*DAY)}`+(c.fl?` · Floor now ${ethv(c.fl)}`:'')}
+ }
+}
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+(async()=>{
+ const box=document.getElementById('charts');
+ try{D=await get('/data/prices.json')}catch(e){box.replaceChildren($('p',{className:'err',textContent:"The charts couldn't load. Check your connection and refresh the page."}));return}
+ E=D.eth.map(p=>[p[0]*DAY,p[1]]);
+ box.replaceChildren(...C.map(build));heads();C.forEach(draw);
+ document.getElementById('asof').textContent=`NFT sales are included through ${full(D.end*DAY)}. The Ethereum price and the NFT floor prices update when you open the page.`;
+ let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!=w){w=innerWidth;C.forEach(draw)}});
+ get('https://api.exchange.coinbase.com/products/ETH-USD/candles?granularity=86400').then(k=>{
+  const m=new Map(E.map(p=>[p[0],p[1]])),last=E[E.length-1][0];for(const q of k)if(q[0]*1000>=last)m.set(q[0]*1000,q[4]);
+  E=[...m].sort((a,b)=>a[0]-b[0]);C[0].live=1;heads();draw(C[0])}).catch(()=>{});
+ for(const c of C)if(c.floor)get('https://api.coingecko.com/api/v3/nfts/'+c.floor).then(j=>{const f=j.floor_price&&j.floor_price.native_currency;if(f>0){c.fl=f;heads()}}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
